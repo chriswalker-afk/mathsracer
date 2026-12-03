@@ -1,0 +1,21 @@
+# Faculty Grand Prix
+
+A deliberately playful retro arcade racing game for a staff audience. The player selects a racer, sees a convincing racing introduction, and discovers a unique animated comedy scene instead of a conventional race.
+
+## Visual direction
+
+The approved direction is chunky 16-bit pixel art, saturated arcade colours, bitmap typography, checkerboard accents, a CRT-inspired frame, tropical race circuit, heroic selection portraits, a large selected-racer profile and fictional racing statistics. Millie and Syaza share a portrait with a coffee each; Syaza's dark blue hijab and teal racing outfit distinguish her from Kaifa's light lavender hijab and pink outfit.
+
+The existing 15-entry approved concept is superseded in roster layout by a planned 4-by-4 grid of 16 entries, adding Stephen. Preserve the visual treatment and keep the selected-racer detail panel on desktop. The final selection screen is an interactive UI assembled from independent assets, not a flattened screenshot.
+
+The artwork PNG is not yet committed: the available GitHub connection accepts text and base64 but cannot directly access the chat image's binary bytes. Store the revised approved artwork as `docs/concept-art/racer-select-approved.png` when available and record provenance and checksum. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
+
+## Next step — PR00: Project foundation
+
+- Establish TypeScript/Vite, reproducible npm scripts, GitHub Actions, and responsive pixel-art presentation.
+- Create a state machine for title, racer selection, introduction, countdown, animated scene, result and return.
+- Support 16 stable selectable entries (17 people, including the two-person entry), independent deterministic animation timelines, layered sprite and prop motion, camera cuts, sound cues, replay and reset.
+- Establish asset provenance, keyboard/touch controls, reduced-motion handling, audio mute and browser QA at 1440×900, 1280×720, 1024×768, 844×390 and 390×844.
+- Create persistent DEVELOPMENT_STATUS.md and acceptance documentation. Implement foundation and neutral test fixtures only. Plan PR01 (title screen and opening cinematic) after acceptance.
+
+Character jokes are fictional and affectionate, and should not appear in player-facing menus or marketing before the cutscenes.
