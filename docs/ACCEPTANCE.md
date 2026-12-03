@@ -17,6 +17,6 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 
 ## PR02 additional gates
 
-- Retain all 24 inherited unit tests and 35 inherited browser journeys. Run the added motion journey at every viewport. Verify all 16 portrait files load, each entry has a distinct asset, and the selected card and profile show the same portrait.
+- Retain all 24 inherited unit tests and 35 inherited browser journeys. Run the added motion journey at every viewport. Verify all 16 portrait files load, each entry has a distinct asset, and the selected card and profile show the same portrait. Check that names wrap at word boundaries.
 - Check the selection motion at distinct frames and confirm that reduced motion disables it for both portraits. Retain native keyboard focus and pointer and touch activation.
 - Keep the original roster capture with Stephen selected. Add captures with Kaifa and with Millie and Syaza selected. Review all 65 originals and verify the portrait manifest at the exact PR head.

@@ -48,7 +48,18 @@ test('all roster entries are selectable with pointer or touch',async({page},info
   else await card.click();
   await expect(card).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('[data-racer][aria-pressed=true]')).toHaveCount(1);
-  await expect(profile.getByRole('heading')).toHaveText(await card.locator('.racer-name').innerText());
+  const heading = profile.getByRole('heading');
+  await expect(heading).toHaveText(await card.locator('.racer-name').innerText());
+  const splitWords = await heading.evaluate(element => {
+   const text = element.firstChild as Text;
+   const range = document.createRange();
+   return Array.from(text.data.matchAll(/\S+/g)).filter(word => {
+    range.setStart(text, word.index);
+    range.setEnd(text, word.index + word[0].length);
+    return range.getClientRects().length > 1;
+   }).map(word => word[0]);
+  });
+  expect(splitWords).toEqual([]);
   await expect(profile.locator('img')).toHaveJSProperty('currentSrc',source);
   const capture = captures.get((await card.getAttribute('data-racer'))!);
   if (capture) await evidence(page,info.project.name,capture);
