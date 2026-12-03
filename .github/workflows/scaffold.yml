@@ -1,0 +1,62 @@
+name: Scaffold CI
+on:
+  pull_request:
+  push:
+    branches: [pr00-project-foundation]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Bootstrap lock if absent (temporary PR00 only)
+        run: |
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts
+            node -e "const s=require('fs').readFileSync('package-lock.json').toString('base64').match(/.{1,3000}/g);s.forEach((x,i)=>console.log('LOCK64 '+i+'/'+s.length+' '+x))"
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify approved artwork (required before merge)
+        run: |
+          test -f docs/concept-art/racer-select-approved.png
+          echo '08b92ec9b44c5edfda8a6e877aae0fac68a1e29e42f822583d8e98be0ce97265  docs/concept-art/racer-select-approved.png' | sha256sum -c -
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: ['1440x900','1280x720','1024x768','844x390','390x844']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: |
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
+          npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:browser -- --project=${{ matrix.viewport }}
+      - name: Validate screenshot evidence and export original PNG transport
+        env:
+          PNG_TRANSPORT: '1'
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: npm run evidence:manifest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.viewport }}
+          path: |
+            evidence/
+            test-results/
+          if-no-files-found: warn
