@@ -3,17 +3,20 @@ import type { Beat, Playback } from '../timeline.ts';
 export type SceneLayers = Readonly<Record<string, Readonly<Record<string, string | number>>>>;
 export type OutcomeCode = 'DNF' | 'DNS' | '1ST PLACE' | 'RACE SUSPENDED';
 
-export interface RacerScene extends Playback {
-  readonly id: string;
-  readonly location: string;
-  readonly startsBeforeCountdown?: boolean;
+export interface AnimatedScene extends Playback {
   readonly beats: readonly (Beat & { readonly still: number })[];
-  readonly outcome: { readonly code: OutcomeCode; readonly detail: string };
   readonly art: () => string;
   readonly layers: (time: number) => SceneLayers;
 }
 
-export function sampleScene(scene: RacerScene, time: number, reduced = false) {
+export interface RacerScene extends AnimatedScene {
+  readonly id: string;
+  readonly location: string;
+  readonly startsBeforeCountdown?: boolean;
+  readonly outcome: { readonly code: OutcomeCode; readonly detail: string; readonly lapTime?: string };
+}
+
+export function sampleScene(scene: AnimatedScene, time: number, reduced = false) {
   const elapsed = Math.min(scene.duration, Math.max(0, Number.isFinite(time) ? time : 0));
   let shot = 0;
   for (let i = 1; i < scene.beats.length; i++) {

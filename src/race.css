@@ -241,7 +241,8 @@
 
 .race-results .actions {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
+  grid-template-columns: minmax(max-content, 1.35fr) repeat(3, minmax(0, 1fr));
+  align-items: stretch;
 }
 
 @media (max-width: 620px) and (orientation: portrait) {
@@ -282,10 +283,6 @@
 
   .race-results .actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .race-results .actions .primary {
-    grid-column: span 2;
   }
 }
 

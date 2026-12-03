@@ -47,3 +47,7 @@
 
 - Rachel G's timing board and trophy, John's exposure meter and orbital view, and Rachel N's students, classroom and learning lights are original hand-authored logical-pixel SVG. The scenes reuse the Bandar Circuit backdrop, the existing car geometry and the approved racer portraits.
 - The scene sources define the animated camera and prop layers, reduced-motion poses and original synthesized cues, including the distant boom, exposure ticks and classroom chimes.
+
+## PR09 original awards assets
+
+- `src/scenes/ceremony.ts` contains the hand-authored pixel-art awards stage, flags, spotlight, confetti and synthesized fanfare cues. It reuses Rachel G's existing podium pose, trophy and portrait from `src/scenes/rachel-g.ts` and `src/portraits/rachel-g.png`.

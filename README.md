@@ -48,6 +48,10 @@ The next set adds an international flight, a sauce spill, and a classroom deriva
 
 The final three planned endings add a pre-countdown podium, a car that glows from orbit, and a classroom on the grid. See the [PR08 scenes and acceptance criteria](docs/PR08.md).
 
+## PR09 — Championship standings and awards
+
+The title and results screens open the championship standings. Each completed individual ending adds a result to the browser's collection. Discover all 15 to unlock the awards ceremony. See the [PR09 scope and acceptance criteria](docs/PR09.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -63,6 +67,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR09
+## Next step — PR10
 
-Build the championship leaderboard, ending collection and secret finale.
+Refine sound design, animation and comedic timing.

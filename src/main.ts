@@ -1,9 +1,11 @@
 import './style.css';
 import './selection.css';
 import './race.css';
+import './championship.css';
 import {ROSTER,racerById,moveSelection} from './roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from './state.ts';
 import type {Event,GameState,Preferences} from './state.ts';
+import {championshipEntries,readEndings,writeEnding} from './championship.ts';
 import {sample,ScenePlayer,timeline} from './timeline.ts';
 import type {Cue,Playback} from './timeline.ts';
 import {ArcadeAudio} from './audio.ts';
@@ -12,12 +14,15 @@ import {AttractPlayer,attractFrame,openingFrame,paintCircuit,attractCue} from '.
 import {raceFrame} from './race.ts';
 import type {RacePhase} from './race.ts';
 import {sceneForRacer} from './scenes/index.ts';
+import {ceremonyScene} from './scenes/ceremony.ts';
 import {sampleScene,scenePainter} from './scenes/scene.ts';
-import type {OutcomeCode, RacerScene} from './scenes/scene.ts';
+import type {AnimatedScene, OutcomeCode, RacerScene} from './scenes/scene.ts';
 
 const app=document.querySelector<HTMLDivElement>('#app')!;
 function storage(){try{return window.localStorage;}catch{return undefined;}}
-let state:GameState=initialState(readPreferences(storage(),matchMedia('(prefers-reduced-motion: reduce)').matches));
+const systemReducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let state:GameState=initialState(readPreferences(storage(),systemReducedMotion()),readEndings(storage()));
+function savedEndings(){return [...new Set([...state.endings,...readEndings(storage())])];}
 const player=new ScenePlayer({now:()=>performance.now(),request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id)});
 const audio=new ArcadeAudio();
 const attract=new AttractPlayer({now:()=>performance.now(),request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id)});
@@ -126,18 +131,18 @@ function raceScreen(phase: RacePhase) {
 
 const resultAbbreviations: Partial<Record<OutcomeCode, string>> = {DNF: 'Did not finish', DNS: 'Did not start'};
 
+function outcomeBadge(code: OutcomeCode) {
+ const expansion = resultAbbreviations[code];
+ return expansion
+  ? `<abbr class="finish-status" data-outcome="${code}" title="${expansion}">${code}</abbr>`
+  : `<strong class="finish-status" data-outcome="${code}">${code}</strong>`;
+}
+
 function resultScreen() {
  const racer = racerById(state.racerId);
  const ending = sceneForRacer(racer.id)?.outcome;
- let result = '<strong class="finish-status">RUN COMPLETE</strong>';
- if (ending) {
-  const {code, detail} = ending;
-  const expansion = resultAbbreviations[code];
-  const badge = expansion
-   ? `<abbr class="finish-status" data-outcome="${code}" title="${expansion}">${code}</abbr>`
-   : `<strong class="finish-status" data-outcome="${code}">${code}</strong>`;
-  result = `${badge}<p class="finish-detail">${label(detail)}</p>`;
- }
+ const result = ending ? `${outcomeBadge(ending.code)}<p class="finish-detail">${label(ending.detail)}</p>`
+  : '<strong class="finish-status">RUN COMPLETE</strong>';
  return `<section class="race-results">
   <div class="results-heading">
    <h1>RACE RESULTS</h1>
@@ -155,25 +160,94 @@ function resultScreen() {
    ${button('Select another racer', 'back', true)}
    ${button('Replay race', 'replay')}
    ${button('Title screen', 'title')}
+   ${button('Standings', 'standings')}
   </div>
  </section>`;
 }
 
-function render(focus=true){
+function standingsScreen() {
+ const discovered = championshipEntries.filter(({racer}) => state.endings.includes(racer.id))
+  .sort((a,b) => Number(b.outcome.code === '1ST PLACE') - Number(a.outcome.code === '1ST PLACE'));
+ const remaining = championshipEntries.filter(({racer}) => !state.endings.includes(racer.id));
+ const complete = remaining.length === 0;
+ const rows = discovered.map(({racer,outcome}) => `<tr data-ending="${racer.id}">
+  <td class="standing-rank">${outcome.code === '1ST PLACE' ? '1' : '—'}</td>
+  <th scope="row"><div class="standing-driver">
+   <span class="standing-portrait" style="--racer:${racer.color}">${portrait(racer.id)}</span>
+   <span>${label(racer.name)}</span>
+  </div></th>
+  <td class="standing-result">${outcomeBadge(outcome.code)}<p>${label(outcome.lapTime ?? outcome.detail)}</p></td>
+ </tr>`).join('');
+ const results = rows ? `<div class="standings-scroll" role="region" aria-labelledby="standings-results" tabindex="0">
+   <table><thead><tr><th scope="col">Rank</th><th scope="col">Racer</th><th scope="col">Result</th></tr></thead>
+   <tbody>${rows}</tbody></table></div>`
+  : '<p class="standings-empty">Complete a race to record its result.</p>';
+ const toFind = complete ? '' : `<section class="standings-panel">
+  <h2 id="standings-remaining">Endings to find</h2>
+  <div class="standings-scroll" role="region" aria-labelledby="standings-remaining" tabindex="0">
+   <ul class="remaining-racers">${remaining.map(({racer}) => `<li>${label(racer.name)}</li>`).join('')}</ul>
+  </div>
+ </section>`;
+ return `<section class="championship-screen">
+  <div class="championship-heading">
+   <h1>Championship standings</h1>
+   <div class="collection-progress">
+    <label for="ending-progress">${discovered.length} of ${championshipEntries.length} racer endings discovered</label>
+    <progress id="ending-progress" value="${discovered.length}" max="${championshipEntries.length}"></progress>
+   </div>
+  </div>
+  <div class="standings-layout" data-complete="${complete}">
+   <section class="standings-panel"><h2 id="standings-results">Recorded results</h2>${results}</section>
+   ${toFind}
+  </div>
+  <div class="actions">
+   ${button(state.standingsFrom === 'result' ? 'Back to result' : 'Back to title', 'back')}
+   <div class="standings-actions">${button('Select racer', 'continue-racing', !complete)}${complete ? button('Watch awards ceremony', 'ceremony', true) : ''}</div>
+  </div>
+ </section>`;
+}
+
+function ceremonyScreen() {
+ return `<section class="race-screen awards-screen">
+  <h1>Championship awards</h1>
+  <div class="race-layout">
+   <div class="race-window">
+    <div class="race-feed-bar"><strong>BANDAR CIRCUIT</strong><span>ROUND 01</span></div>
+    <div class="race-feed"></div>
+   </div>
+   <aside class="race-commentary" aria-label="Awards commentary">
+    <div class="commentator">
+     <span class="eyebrow">COMMENTATOR</span>
+     <p id="race-commentary" role="status" aria-atomic="true"></p>
+    </div>
+   </aside>
+  </div>
+  <div class="actions">${button('Back to standings', 'back')}</div>
+ </section>`;
+}
+
+function render(focus=true, returnFocus?: 'standings'|'ceremony'){
  player.cancel();attract.cancel();audio.stop();audio.setEnabled(!state.preferences.muted);
  let html:string;
  if(state.screen==='title'){
-  html='<section class="arcade-title"><div class="attract-window"><div class="arcade-marquee"><span>WORLD GRAND PRIX</span><span>ROUND 01</span></div>'+circuitArt()+'<div class="attract-strip"><span>● LIVE CIRCUIT</span><strong id="highlight">BANDAR CIRCUIT</strong></div></div><div class="arcade-copy"><h1 aria-label="Faculty Grand Prix">'+brandMark()+'</h1><p class="arcade-kicker">THE ULTIMATE FACULTY RACING CHAMPIONSHIP</p><div class="race-ticket"><span>ROUND 01</span><strong>BANDAR CIRCUIT</strong><span>3 LAPS</span></div>'+button('Press start','start',true)+'<p class="arcade-hint">CHOOSE YOUR RACER · TAKE THE GRID</p></div></section>';
+  html='<section class="arcade-title"><div class="attract-window"><div class="arcade-marquee"><span>WORLD GRAND PRIX</span><span>ROUND 01</span></div>'+circuitArt()+'<div class="attract-strip"><span>● LIVE CIRCUIT</span><strong id="highlight">BANDAR CIRCUIT</strong></div></div><div class="arcade-copy"><h1 aria-label="Faculty Grand Prix">'+brandMark()+'</h1><p class="arcade-kicker">THE ULTIMATE FACULTY RACING CHAMPIONSHIP</p><div class="race-ticket"><span>ROUND 01</span><strong>BANDAR CIRCUIT</strong><span>3 LAPS</span></div>'+button('Press start','start',true)+button('Championship standings','standings')+'</div></section>';
  }else if(state.screen==='opening'){
   html='<section class="opening-screen"><div class="opening-heading"><h1>ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div><div class="opening-layout"><div class="opening-art">'+circuitArt()+'</div><div class="opening-commentary"><span class="eyebrow">RACE CONTROL</span><div id="opening-beat" role="status" aria-live="polite" aria-atomic="true"></div><div class="opening-progress" aria-hidden="true"><i></i><i></i><i></i></div><p>International Grand Prix · Tropical circuit</p></div></div><div class="actions">'+button('Back to title','back')+button('Skip intro','skip-opening',true)+'</div></section>';
  }else if(state.screen==='select'){html=selectScreen();}
  else if(state.screen==='result'){html=resultScreen();}
+ else if(state.screen==='standings'){html=standingsScreen();}
+ else if(state.screen==='ceremony'){html=ceremonyScreen();}
  else {html=raceScreen(state.screen);}
  app.innerHTML=shell(html);
- if(focus){const target=state.screen==='select'?app.querySelector<HTMLElement>('[data-racer="'+state.racerId+'"]'):state.screen==='title'?app.querySelector<HTMLElement>('[data-action="start"]'):state.screen==='result'?app.querySelector<HTMLElement>('[data-action="back"]'):app.querySelector<HTMLElement>('#screen');target?.focus({preventScroll:true});}
+ if(focus){
+  const action=returnFocus??(state.screen==='title'?'start':state.screen==='result'?'back':undefined);
+  const selector=action?`[data-action="${action}"]`:state.screen==='select'?`[data-racer="${state.racerId}"]`:'#screen';
+  app.querySelector<HTMLElement>(selector)?.focus({preventScroll:true});
+ }
  if(state.screen==='title')startAttract();
  if(state.screen==='opening')startOpening(state.session);
  if(state.screen==='intro'||state.screen==='countdown'||state.screen==='scene')startPhase(state.screen,state.session);
+ if(state.screen==='ceremony')startCutscene(ceremonyScene,()=>{});
 }
 function startAttract(){
  const root=app.querySelector('.circuit-art')!,highlight=app.querySelector<HTMLElement>('#highlight')!;
@@ -198,18 +272,22 @@ function playRaceCue(cue: Cue) {
  if (!document.hidden) audio.play(cue);
 }
 
-function startRacerScene(scene: RacerScene, session: number) {
- audio.stop();
+function startCutscene(scene: AnimatedScene, complete: () => void) {
  const feed = app.querySelector('.race-feed')!;
  feed.innerHTML = scene.art();
- app.querySelector('.race-heading h1')!.textContent = scene.location;
  const commentary = app.querySelector('#race-commentary')!;
  const paint = scenePainter(feed.querySelector('svg')!);
  player.play(scene, elapsed => {
   const frame = sampleScene(scene, elapsed, state.preferences.reducedMotion);
   paint(frame);
   if (commentary.textContent !== frame.label) commentary.textContent = frame.label;
- }, playRaceCue, () => dispatch({type: 'elapsed', screen: 'scene', session}));
+ }, playRaceCue, complete);
+}
+
+function startRacerScene(scene: RacerScene, session: number) {
+ audio.stop();
+ app.querySelector('.race-heading h1')!.textContent = scene.location;
+ startCutscene(scene, () => dispatch({type: 'elapsed', screen: 'scene', session}));
 }
 
 function startPhase(phase: RacePhase, session: number) {
@@ -257,8 +335,11 @@ function dispatch(event:Event){
  const old=state;state=reduce(state,event);if(state===old)return;
  if(event.type==='select'){updateSelection();return;}
  if(event.type==='preference'){updatePreferences();return;}
+ if(event.type==='elapsed'&&state.screen==='result')writeEnding(storage(),state.racerId);
+ if(event.type==='standings')state={...state,endings:savedEndings()};
  const preferred=event.type==='elapsed'&&document.activeElement instanceof HTMLElement?document.activeElement.dataset.pref:undefined;
- render();
+ const returnFocus=event.type==='back'?(old.screen==='standings'?'standings':old.screen==='ceremony'?'ceremony':undefined):undefined;
+ render(true,returnFocus);
  if(preferred)app.querySelector<HTMLElement>('[data-pref="'+preferred+'"]')?.focus({preventScroll:true});
 }
 app.addEventListener('click',e=>{
@@ -266,8 +347,8 @@ app.addEventListener('click',e=>{
  if(b.dataset.racer){dispatch({type:'select',id:b.dataset.racer});return;}
  if(b.dataset.pref){const key=b.dataset.pref as keyof Preferences;if(key==='muted'&&state.preferences.muted)audio.unlock();dispatch({type:'preference',key,value:!state.preferences[key]});return;}
  const action=b.dataset.action;
- if(action==='start'||action==='confirm'||action==='replay'){if(!state.preferences.muted)audio.unlock();dispatch({type:action});}
- if(action==='back'||action==='title'||action==='skip-opening')dispatch({type:action});
+ if(action==='start'||action==='confirm'||action==='replay'||action==='ceremony'){if(!state.preferences.muted)audio.unlock();dispatch({type:action});}
+ if(action==='back'||action==='title'||action==='skip-opening'||action==='standings'||action==='continue-racing')dispatch({type:action});
 });
 app.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&state.screen!=='title'){e.preventDefault();dispatch({type:'back'});return;}
@@ -276,5 +357,5 @@ app.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
 window.addEventListener('pagehide',()=>{player.cancel();attract.cancel();audio.dispose();});
-window.addEventListener('pageshow',e=>{if(e.persisted){state=initialState(readPreferences(storage(),matchMedia('(prefers-reduced-motion: reduce)').matches));render();}});
+window.addEventListener('pageshow',e=>{if(e.persisted){state=initialState(readPreferences(storage(),systemReducedMotion()),savedEndings());render();}});
 render(false);

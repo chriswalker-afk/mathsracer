@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 53 inherited captures and nine PR08 captures at each viewport. Verify dimensions and checksums and inspect all 62 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 62 inherited captures and five PR09 captures at each viewport. Verify dimensions and checksums and inspect all 67 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -57,3 +57,10 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Run 46 unit tests and 155 browser journeys. Verify the empty grid slot, lap record and podium for Rachel G, the exposure changes and satellite shot for John, and the queue, classroom and learning lights for Rachel N.
 - Verify Rachel G is the only authored first-place winner and reaches the podium before any start signal. Check her replay and cancellation, John's suspension and feed-only orange wash, and Rachel N's DNS and labeled learning signals.
 - Review all 310 original captures at the exact PR head. Include the action, punchline and result of each new scene at every supported size.
+
+## PR09 additional gates
+
+- Run 51 unit tests and 175 browser journeys. Discover every authored ending through the normal result flow. Verify unique records across replay and reload, safe cancellation, storage fallback, and the eligibility of 15 authored scenes in the 16-entry roster.
+- Verify the empty, partial and complete standings, matching results, the recorded lap time, scroll and keyboard navigation, and focus returning to the control that opened the standings. Keep the title and racer selection free of ending details.
+- Verify the awards control appears at 15 of 15. Play the solo podium reveal and final announcement, hold the closing caption, replay and cancel, and check the reduced-motion poses and sound preference.
+- Review all 335 original captures at the exact PR head, including the three standings states, podium reveal and award announcement at every supported size.

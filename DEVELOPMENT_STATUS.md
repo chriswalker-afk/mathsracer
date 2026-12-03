@@ -1,5 +1,9 @@
 # Development status
 
+## PR09 — Championship standings and awards
+
+The standings record completed individual endings and show the remaining racers. Collect all 15 to unlock the animated awards ceremony. See the [PR09 scope and acceptance criteria](docs/PR09.md).
+
 ## PR08 — Rachel G, John and Rachel N
 
 Rachel G wins before the countdown, John brings on a race suspension, and Rachel N uses the start lights for a lesson. These scenes complete the fifteen planned individual endings. See the [PR08 scenes and acceptance criteria](docs/PR08.md).
@@ -51,4 +55,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR09 adds the championship leaderboard, ending collection and secret finale.
+PR10 refines sound design, animation and comedic timing.
