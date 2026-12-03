@@ -397,6 +397,22 @@
     padding: 3px 5px;
   }
 
+  .next-race-copy {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .next-race-copy strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .next-race-copy .laps {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
   .selection .primary {
     min-width: min(100%, 125px);
     font-size: 13px;
