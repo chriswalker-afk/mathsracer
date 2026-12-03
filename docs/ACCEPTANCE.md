@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 17 inherited captures and nine PR04 captures at each viewport. Verify dimensions and checksums and inspect all 26 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 26 inherited captures and nine PR05 captures at each viewport. Verify dimensions and checksums and inspect all 35 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -33,3 +33,9 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Run 33 unit tests and 70 browser journeys. Verify that the selection and launch stay spoiler-free, and that each authored scene plays after the launch with its own result and matching portrait.
 - Check the closing gap and scooter, the splash and gecko horn, and the clock, time lapse and lights-off cue. Verify moving layers in full motion, a held frame for each reduced-motion beat, and cancellation and replay through the shared clock.
 - Review all 130 original captures at the exact PR head. Include the action, punchline and result for each of the three racers at each supported size.
+
+## PR05 additional gates
+
+- Run 36 unit tests and 90 browser journeys. Verify the progressive suspension and final load, the falling part and delayed order, and the blurred cockpit and passenger reveal. Confirm that each result carries the matching portrait and outcome.
+- Check that the blur stays in the circuit feed, the reduced-motion scenes show readable held poses, and the audio and timeline still stop when play is cancelled.
+- Review all 175 original captures at the exact PR head, including each new action, punchline and result at every supported size.

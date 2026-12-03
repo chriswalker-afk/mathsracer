@@ -1,5 +1,9 @@
 # Development status
 
+## PR05 — Paul A, Rachel B and Chris
+
+The expedition overload, parts delay and passenger-seat scenes follow the shared launch and end with their own results. See the [PR05 scenes and acceptance criteria](docs/PR05.md).
+
 ## PR04 — Adey, Asaf and Phil
 
 The first three individual scenes follow the shared launch and end with their own race results. See the [PR04 scenes and acceptance criteria](docs/PR04.md).
@@ -35,4 +39,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR05 adds the individual animated scenes for Paul A, Rachel B and Chris.
+PR06 adds the individual animated scenes for Ed, Kaifa, and Millie and Syaza.

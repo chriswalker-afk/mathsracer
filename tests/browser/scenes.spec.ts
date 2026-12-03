@@ -1,27 +1,80 @@
 import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { evidence, noOverflow } from './evidence.ts';
 
-const stories = [
+type LayerCheck = readonly [part: string, attribute: string, value: string];
+interface Story {
+  id: string;
+  name: string;
+  code: string;
+  detail: string;
+  actionAt: number;
+  actionShot: string;
+  motion: string;
+  effect: string;
+  punchAt: number;
+  punch: string;
+  punchShot: string;
+  punchAttribute?: string;
+  caption: string;
+  captures: readonly [string, string, string];
+  before?: readonly LayerCheck[];
+  after: readonly LayerCheck[];
+}
+
+const stories: readonly Story[] = [
   {
     id: 'adey', name: 'Adey', code: 'DNF', detail: 'Still attempting to leave the car park.',
     actionAt: 6540, actionShot: '2', motion: 'left-car', effect: 'parking-sensors',
-    punchAt: 11090, punch: 'scooter', caption: 'A scooter takes the last space.',
+    punchAt: 11090, punch: 'scooter', punchShot: '3', caption: 'A scooter takes the last space.',
+    before: [['scooter', 'opacity', '0']], after: [['scooter', 'opacity', '1']],
     captures: ['18-adey-boxed-in', '19-adey-scooter', '20-adey-result'],
   },
   {
     id: 'asaf', name: 'Asaf', code: 'DNF', detail: 'Vehicle reclassified as an aquarium.',
     actionAt: 4130, actionShot: '1', motion: 'door', effect: 'wave',
-    punchAt: 10490, punch: 'gecko-driver', caption: 'The new driver found the horn.',
+    punchAt: 10490, punch: 'gecko-driver', punchShot: '3', caption: 'The new driver found the horn.',
+    after: [['horn', 'opacity', '1']],
     captures: ['21-asaf-wave', '22-asaf-gecko', '23-asaf-result'],
   },
   {
     id: 'phil', name: 'Phil', code: 'DNS', detail: 'Estimated arrival: eventually.',
     actionAt: 6930, actionShot: '1', motion: 'minute-hand', effect: 'night',
-    punchAt: 11790, punch: 'caretaker', caption: 'And that’s the lights off.',
+    punchAt: 11790, punch: 'caretaker', punchShot: '3', caption: 'And that’s the lights off.',
+    after: [['blackout', 'opacity', '0.29']],
     captures: ['24-phil-timelapse', '25-phil-blackout', '26-phil-result'],
   },
-] as const;
+  {
+    id: 'paul-a', name: 'Paul A', code: 'DNF', detail: 'Power-to-weight ratio approaching zero.',
+    actionAt: 7950, actionShot: '2', motion: 'wagon', effect: 'exhaust',
+    punchAt: 11690, punch: 'last-rucksack', punchShot: '3', caption: 'He remembered one more rucksack.',
+    before: [['last-rucksack', 'opacity', '0']],
+    after: [['last-rucksack', 'opacity', '1'], ['wagon', 'transform', 'translate(0 21)']],
+    captures: ['27-paul-engine-strain', '28-paul-last-rucksack', '29-paul-result'],
+  },
+  {
+    id: 'rachel-b', name: 'Rachel B', code: 'DNS', detail: 'Estimated start date: 4–6 months.',
+    actionAt: 9200, actionShot: '3', motion: 'beard', effect: 'corner-web',
+    punchAt: 11640, punch: 'delay-alert', punchShot: '4', punchAttribute: 'opacity', caption: 'Your order has been delayed.',
+    before: [['component', 'opacity', '0'], ['delay-alert', 'opacity', '0']],
+    after: [['delay-alert', 'opacity', '1'], ['calendar-late', 'opacity', '1']],
+    captures: ['30-rachel-parts-wait', '31-rachel-order-delayed', '32-rachel-result'],
+  },
+  {
+    id: 'chris', name: 'Chris', code: 'DNS', detail: 'Driver required.',
+    actionAt: 6760, actionShot: '2', motion: 'road-map', effect: 'road-map',
+    punchAt: 12060, punch: 'passenger', punchShot: '4', caption: 'Chris is waiting for a driver.',
+    before: [['track-art', 'filter', 'url(#chris-vision)'], ['passenger', 'opacity', '0']],
+    after: [['track-art', 'filter', 'none'], ['passenger', 'opacity', '1']],
+    captures: ['33-chris-blurred-map', '34-chris-passenger', '35-chris-result'],
+  },
+];
+
+async function checkLayers(stage: Locator, checks: readonly LayerCheck[] = []) {
+  for (const [part, attribute, value] of checks) {
+    await expect(stage.locator(`[data-part="${part}"]`)).toHaveAttribute(attribute, value);
+  }
+}
 
 async function choose(page: Page, name: string) {
   await page.clock.install();
@@ -58,9 +111,10 @@ for (const story of stories) {
     await expect(stage).toHaveAttribute('data-shot', '0');
     const motion = stage.locator(`[data-part="${story.motion}"]`);
     const punchline = stage.locator(`[data-part="${story.punch}"]`);
+    const punchAttribute = story.punchAttribute ?? 'transform';
     const initialMotion = await motion.getAttribute('transform');
-    const offstage = await punchline.getAttribute('transform');
-    if (story.id === 'adey') await expect(punchline).toHaveAttribute('opacity', '0');
+    const offstage = await punchline.getAttribute(punchAttribute);
+    await checkLayers(stage, story.before);
     await noOverflow(page);
 
     await page.clock.runFor(story.actionAt);
@@ -70,12 +124,10 @@ for (const story of stories) {
     await evidence(page, info.project.name, story.captures[0]);
 
     await page.clock.runFor(story.punchAt - story.actionAt);
-    await expect(stage).toHaveAttribute('data-shot', '3');
+    await expect(stage).toHaveAttribute('data-shot', story.punchShot);
     await expect(page.locator('#race-commentary')).toHaveText(story.caption);
-    await expect(punchline).not.toHaveAttribute('transform', offstage!);
-    if (story.id === 'asaf') await expect(stage.locator('[data-part="horn"]')).toHaveAttribute('opacity', '1');
-    if (story.id === 'adey') await expect(punchline).toHaveAttribute('opacity', '1');
-    if (story.id === 'phil') await expect(stage.locator('[data-part="blackout"]')).toHaveAttribute('opacity', '0.29');
+    await expect(punchline).not.toHaveAttribute(punchAttribute, offstage!);
+    await checkLayers(stage, story.after);
     await evidence(page, info.project.name, story.captures[1]);
 
     await page.clock.runFor(4200);
@@ -117,4 +169,28 @@ test('reduced-motion frames hold through the reveal and replay cancels without a
   await page.clock.runFor(14500);
   await expect(page.getByRole('heading', {name: 'Select racer'})).toBeVisible();
   await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
+});
+
+test('reduced-motion cockpit holds the shot and leaves the controls clear', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await choose(page, 'Chris');
+  await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
+  await launch(page);
+  await page.clock.runFor(4550);
+  const stage = page.locator('[data-cutscene="chris"]');
+  const focus = stage.locator('[data-part="focus"]');
+  const glasses = stage.locator('[data-part="spare-glasses"]');
+  const blur = await focus.getAttribute('stdDeviation');
+  const pose = await glasses.getAttribute('transform');
+  await expect(stage).toHaveAttribute('data-shot', '1');
+  await page.clock.runFor(720);
+  await expect(glasses).toHaveAttribute('transform', pose!);
+  await expect(focus).toHaveAttribute('stdDeviation', blur!);
+  await expect(page.locator('#race-commentary')).toHaveCSS('filter', 'none');
+  await expect(page.getByRole('button', {name: 'Return to racers'})).toHaveCSS('filter', 'none');
+  await page.clock.runFor(6800);
+  await expect(stage).toHaveAttribute('data-shot', '4');
+  await checkLayers(stage, [['track-art', 'filter', 'none'], ['passenger', 'opacity', '1']]);
+  await page.clock.runFor(4000);
+  await expect(page.getByText('Driver required.')).toBeVisible();
 });

@@ -32,6 +32,10 @@ Confirming a racer starts a grid introduction at Bandar Circuit, a 3–2–1 cou
 
 The first three racers with individual stories each get an animated cutscene and a matching result after the shared launch. See the [PR04 scenes and acceptance criteria](docs/PR04.md).
 
+## PR05 — Paul A, Rachel B and Chris
+
+Three more individual scenes follow the shared launch, with an overloaded expedition wagon, a delayed parts order and a passenger-seat reveal. See the [PR05 scenes and acceptance criteria](docs/PR05.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -47,6 +51,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR05
+## Next step — PR06
 
-Build the individual animated scenes for Paul A, Rachel B and Chris.
+Build the individual animated scenes for Ed, Kaifa, and Millie and Syaza.

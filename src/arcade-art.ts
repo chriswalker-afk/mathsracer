@@ -67,7 +67,7 @@ function road():string{
  for(let i=-4;i<20;i++)s+=rect(i*28,177,17,2,'#b5b8c6');
  return s;
 }
-function car(body:string,light:string,shadow:string,number:string):string{
+export function raceCar(body:string,light:string,shadow:string,number:string):string{
  return path('M0 30H5V22H14V15H25L34 5H60L72 15H84V21H91V31H85V36H4V33H0Z','#12152f')+
  rect(-2,34,97,4,'#1b2545')+path('M3 24H17V18H28L37 8H59L69 18H85V24H88V30H80V33H9V30H3Z',body)+
  path('M8 24H84V29H80V32H10V30H8Z',shadow)+path('M17 21H31V17L38 9H58L66 18H72V21Z',light)+
@@ -94,10 +94,10 @@ export function circuitBackdrop(occupied = true): string {
 }
 export function circuitArt(featuredColor?: string): string {
  const blueCar = featuredColor
-  ? car(featuredColor, `color-mix(in srgb, ${featuredColor}, #fff 55%)`, `color-mix(in srgb, ${featuredColor}, #172549 50%)`, '02')
-  : car('#2586ea','#87d8ff','#194d9a','02');
- const cars = group('car-red',car('#e73944','#ff9a4c','#99263c','01'))+
-  group('car-blue',blueCar)+group('car-gold',car('#f1b82b','#fff08a','#b56b1b','03'));
+  ? raceCar(featuredColor, `color-mix(in srgb, ${featuredColor}, #fff 55%)`, `color-mix(in srgb, ${featuredColor}, #172549 50%)`, '02')
+  : raceCar('#2586ea','#87d8ff','#194d9a','02');
+ const cars = group('car-red',raceCar('#e73944','#ff9a4c','#99263c','01'))+
+  group('car-blue',blueCar)+group('car-gold',raceCar('#f1b82b','#fff08a','#b56b1b','03'));
  const speed = group('speed',Array.from({length:12},(_,i)=>rect((i*37)%384,157+(i*11)%43,10+(i%3)*7,1,'#c1e5ee')).join(''));
  return '<svg class="circuit-art" aria-hidden="true" viewBox="0 0 384 216" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet">'+
   circuitLayers(cars, speed, true)+'</svg>';
