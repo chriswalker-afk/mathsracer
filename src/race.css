@@ -315,9 +315,12 @@
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .race-screen,
-  .race-results {
+  .race-screen {
     gap: 8px;
+  }
+
+  .race-results {
+    gap: 6px;
   }
 
   .race-layout {
