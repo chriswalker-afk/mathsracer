@@ -63,7 +63,19 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
  .race-ticket{padding:6px;font-size:11px}.arcade-copy .primary{min-height:44px;font-size:25px}
  .arcade-marquee,.attract-strip{padding:4px 7px;font-size:11px}
  .opening-screen{gap:8px}.opening-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
- .opening-commentary{padding:10px;gap:8px}#opening-beat{font-size:22px;min-height:3.4em}
+ /* Leave vertical space for the cabinet header, preferences and opening controls. */
+ .opening-art {
+  width: min(100%, max(220px, calc((100dvh - 170px) * 16 / 9)));
+  justify-self: end;
+ }
+ .opening-commentary {
+  padding: clamp(6px, 2.5dvh, 10px);
+  gap: clamp(4px, 2dvh, 8px);
+ }
+ #opening-beat {
+  font-size: clamp(16px, 5.6dvh, 22px);
+  min-height: 3.4em;
+ }
  .opening-heading h1{font-size:19px}.opening-commentary p{font-size:11px}
 }
 @media(max-width:340px){.arcade-copy .primary{font-size:20px}.race-ticket{font-size:9px}.opening-heading h1{font-size:14px}}

@@ -14,7 +14,11 @@ The exact approved PNG was uploaded to the repository root and has been relocate
 
 [PR #1](https://github.com/chriswalker-afk/mathsracer/pull/1) merged at `7bdda2b437340e5b7baf50c5fc2c8f8bb1767d02`. Independent merged-tree verification confirmed exact equality with accepted head `f70667ed5c4ee355b56258b3afc2f7ed282ff808`. [Acceptance checkpoint](https://github.com/chriswalker-afk/mathsracer/pull/1#issuecomment-7369205170) records 17 unit tests, 20 browser journeys, 35 individually inspected and checksum-verified original screenshots, successful production build, original artwork checksum and zero reported npm vulnerabilities.
 
-The current game uses deliberately neutral original placeholder helmets and scenery. No final character portraits, comedy scenes or public deployment are included.
+The roster and rehearsal use original placeholder helmets and track art.
+
+## PR01 — Retro arcade visual identity, title screen and opening cinematic
+
+An animated title screen and three-shot opening at Bandar Circuit lead into racer selection. See the [PR01 scope and acceptance criteria](docs/PR01.md) and the [implementation and verification record](https://github.com/chriswalker-afk/mathsracer/pull/2).
 
 ## Local development
 
@@ -31,6 +35,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR01
+## Next step — PR02
 
-[Retro arcade visual identity, title screen and opening cinematic](docs/PR01.md) is planned only. Start from current verified main; preserve all inherited acceptance gates. Do not implement racer-specific comedy, portraits or deployment in PR01.
+Plan the final independent racer portraits, selection animation and roster polish from the accepted PR01 baseline.
