@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 44 inherited captures and nine PR07 captures at each viewport. Verify dimensions and checksums and inspect all 53 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 53 inherited captures and nine PR08 captures at each viewport. Verify dimensions and checksums and inspect all 62 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -30,7 +30,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 
 ## PR04 additional gates
 
-- Run 33 unit tests and 70 browser journeys. Verify that the selection and launch stay spoiler-free, and that each authored scene plays after the launch with its own result and matching portrait.
+- Run 33 unit tests and 70 browser journeys. Verify that the selection and launch stay spoiler-free, and that Adey, Asaf and Phil play after the launch with their own results and matching portraits.
 - Check the closing gap and scooter, the splash and gecko horn, and the clock, time lapse and lights-off cue. Verify moving layers in full motion, a held frame for each reduced-motion beat, and cancellation and replay through the shared clock.
 - Review all 130 original captures at the exact PR head. Include the action, punchline and result for each of the three racers at each supported size.
 
@@ -51,3 +51,9 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Run 42 unit tests and 130 browser journeys. Verify Naomi's flight, postcard and failed return route, Paul G's cleanup, spill and barrier, and Jances's interrupted lesson and completed derivation.
 - Confirm that each result shows the matching portrait and DNS outcome. Check that the flight and spills stay within the circuit feed, the call and equations remain readable with reduced motion, and cancelling a scene cannot show a stale result.
 - Review all 265 originals at the exact PR head, including each action, punchline and result across all five sizes.
+
+## PR08 additional gates
+
+- Run 46 unit tests and 155 browser journeys. Verify the empty grid slot, lap record and podium for Rachel G, the exposure changes and satellite shot for John, and the queue, classroom and learning lights for Rachel N.
+- Verify Rachel G is the only authored first-place winner and reaches the podium before any start signal. Check her replay and cancellation, John's suspension and feed-only orange wash, and Rachel N's DNS and labeled learning signals.
+- Review all 310 original captures at the exact PR head. Include the action, punchline and result of each new scene at every supported size.

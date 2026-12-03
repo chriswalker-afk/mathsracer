@@ -1,5 +1,9 @@
 # Development status
 
+## PR08 — Rachel G, John and Rachel N
+
+Rachel G wins before the countdown, John brings on a race suspension, and Rachel N uses the start lights for a lesson. These scenes complete the fifteen planned individual endings. See the [PR08 scenes and acceptance criteria](docs/PR08.md).
+
 ## PR07 — Naomi, Paul G and Jances
 
 The flight, sauce spill and classroom lesson play after the shared launch and lead to their own DNS results. See the [PR07 scenes and acceptance criteria](docs/PR07.md).
@@ -47,4 +51,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR08 adds the individual animated scenes for Rachel G, John and Rachel N.
+PR09 adds the championship leaderboard, ending collection and secret finale.

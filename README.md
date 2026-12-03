@@ -44,6 +44,10 @@ The next set adds an inflatable T. rex, a quiet garden, and an extended coffee s
 
 The next set adds an international flight, a sauce spill, and a classroom derivation. See the [PR07 scenes and acceptance criteria](docs/PR07.md).
 
+## PR08 — Rachel G, John and Rachel N
+
+The final three planned endings add a pre-countdown podium, a car that glows from orbit, and a classroom on the grid. See the [PR08 scenes and acceptance criteria](docs/PR08.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -59,6 +63,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR08
+## Next step — PR09
 
-Build the individual animated scenes for Rachel G, John and Rachel N.
+Build the championship leaderboard, ending collection and secret finale.

@@ -6,14 +6,17 @@ import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
 const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza',
-  'naomi', 'paul-g', 'jances']
+  'naomi', 'paul-g', 'jances', 'rachel-g', 'john', 'rachel-n']
   .map(id => sceneForRacer(id)!);
 
-test('the twelve authored endings are keyed by stable roster IDs', () => {
+test('the fifteen authored endings are keyed by stable roster IDs', () => {
   assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id),
-    ['chris', 'asaf', 'adey', 'ed', 'kaifa', 'naomi', 'paul-a', 'phil', 'rachel-b', 'jances', 'paul-g', 'millie-syaza']);
+    ['chris', 'asaf', 'adey', 'ed', 'john', 'kaifa', 'naomi', 'paul-a', 'phil', 'rachel-b',
+      'rachel-g', 'rachel-n', 'jances', 'paul-g', 'millie-syaza']);
   assert.deepEqual(scenes.map(scene => scene.outcome.code),
-    ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS']);
+    ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS',
+      '1ST PLACE', 'RACE SUSPENDED', 'DNS']);
+  assert.deepEqual(scenes.filter(scene => scene.startsBeforeCountdown).map(scene => scene.id), ['rachel-g']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -225,6 +228,60 @@ test('Jances dismisses the grid call and adds both velocity and displacement', (
   assert.equal(working['motion-equation'].opacity, 0);
   assert.equal(derived.integral.opacity, 1);
   assert.equal(derived['motion-equation'].opacity, 1);
+});
+
+test('Rachel G’s record appears after the shockwave and before the podium and shrug', () => {
+  const scene = sceneForRacer('rachel-g')!;
+  const early = sampleScene(scene, 2510).layers;
+  const boom = sampleScene(scene, 3720).layers;
+  const record = sampleScene(scene, 6390).layers;
+  const podium = sampleScene(scene, 9670).layers;
+  const shrug = sampleScene(scene, 13760).layers;
+  assert.notEqual(early['grid-camera'].transform, sampleScene(scene, 0).layers['grid-camera'].transform);
+  assert.equal(early['lap-record'].opacity, 0);
+  assert.equal(boom.shockwave.opacity, 1);
+  assert.equal(record['lap-record'].opacity, 1);
+  assert.equal(record.podium.display, 'none');
+  assert.equal(podium.podium.display, 'inline');
+  assert.equal(podium.trophy.opacity, 1);
+  assert.notEqual(shrug['shrug-arm'].transform, podium['shrug-arm'].transform);
+});
+
+test('John’s brightness advances through exposure adjustments to a visible orbital spot', () => {
+  const scene = sceneForRacer('john')!;
+  const early = sampleScene(scene, 1280).layers;
+  const bright = sampleScene(scene, 6920).layers;
+  const adjusted = sampleScene(scene, 8600).layers;
+  const saturated = sampleScene(scene, 10600).layers;
+  const orbit = sampleScene(scene, 14310).layers;
+  assert.equal(early['sunglasses-left'].opacity, 0);
+  assert.equal(bright['sunglasses-left'].opacity, 1);
+  assert.notEqual(bright['exposure-bar'].transform, adjusted['exposure-bar'].transform);
+  assert.equal(adjusted['exposure-high'].opacity, 1);
+  assert.equal(saturated['orange-wash'].opacity, 1);
+  assert.equal(saturated['orbital-view'].display, 'none');
+  assert.equal(orbit['grid-view'].display, 'none');
+  assert.equal(orbit['orbital-spot'].opacity, 1);
+});
+
+test('Rachel N’s queue precedes the classroom and the three learning signals', () => {
+  const scene = sceneForRacer('rachel-n')!;
+  const first = sampleScene(scene, 3330).layers;
+  const queue = sampleScene(scene, 6660).layers;
+  const lesson = sampleScene(scene, 9420).layers;
+  const red = sampleScene(scene, 12610).layers;
+  const amber = sampleScene(scene, 13590).layers;
+  const green = sampleScene(scene, 15580).layers;
+  assert.equal(first['student-one'].opacity, 1);
+  assert.equal(first['student-two'].opacity, 0);
+  assert.equal(queue['student-three'].opacity, 1);
+  assert.equal(queue.classroom.opacity, 0);
+  assert.equal(lesson.classroom.opacity, 1);
+  assert.equal(lesson['traffic-assessment'].opacity, 0);
+  assert.equal(red['help-lamp'].opacity, 1);
+  assert.equal(amber['try-lamp'].opacity, 1);
+  assert.equal(green['ready-lamp'].opacity, 1);
+  assert.equal(green.answer.opacity, 1);
 });
 
 test('the shared clock can hand off to a scene, cancel it and replay once', () => {
