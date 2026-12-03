@@ -27,3 +27,8 @@
 
 - The original parking lot, vehicles, scooter, aquamarine coupe, wave, geckos, clock, caretaker and track props are hand-authored logical-pixel SVG layers under `src/scenes`. The two grid scenes reuse the original circuit artwork, and driver sprites reuse the accepted Asaf and Phil portraits.
 - Each scene's source contains its motion, reduced-motion poses and original Web Audio cues. The CI asset manifest records these sources alongside the inherited artwork and portraits.
+
+## PR05 individual scenes
+
+- Paul A's wagon, roof cargo and suspension, Rachel B's service bay and parts desk, and Chris's cockpit, spectacles, map and passenger view are hand-authored logical-pixel SVG layers. The scenes reuse the original circuit, car geometry and accepted portraits where applicable.
+- The scene sources under `src/scenes` provide the timing, poses and synthesized cues. Chris's cockpit applies an SVG filter to the circuit view.

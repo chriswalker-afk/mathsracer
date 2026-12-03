@@ -21,8 +21,16 @@ export function ease(time: number, from: number, to: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export function driver(id: 'asaf' | 'phil', colour: string): string {
+export function portraitSprite(id: string, x: number, y: number, width: number, height: number): string {
   const face = new URL(`../portraits/${id}.png`, import.meta.url).href;
+  return `<image href="${face}" x="${x}" y="${y}" width="${width}" height="${height}" style="image-rendering:pixelated"/>`;
+}
+
+export function pixelText(text: string, x: number, y: number, size: number, fill: string): string {
+  return `<text x="${x}" y="${y}" font-family="monospace" font-weight="bold" font-size="${size}" fill="${fill}">${text}</text>`;
+}
+
+export function driver(id: string, colour: string): string {
   const leg = path('M-4 0H3V11H5V16H-6V13H-4Z', '#142037') + rect(-5, 13, 10, 2, '#c3d3db');
   return path('M-16 -1H13L17 2V5H-17V2Z', '#131933') +
     place(part('leg-left', leg), 'translate(-5 -15)') +
@@ -31,5 +39,5 @@ export function driver(id: 'asaf' | 'phil', colour: string): string {
     path('M-10 -32H9L10 -17H-10Z', colour) + rect(-1, -29, 2, 11, '#f5f2df') +
     place(part('driver-arm', path('M-2 -2H4L6 8L3 13H-1V8L1 6Z', colour) + rect(0, 10, 4, 4, '#ffba80')),
       'translate(10 -29)') +
-    `<image href="${face}" x="-17" y="-52" width="34" height="33" style="image-rendering:pixelated"/>`;
+    portraitSprite(id, -17, -52, 34, 33);
 }

@@ -5,11 +5,11 @@ import { ScenePlayer } from '../../src/timeline.ts';
 import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
-const scenes = ['adey', 'asaf', 'phil'].map(id => sceneForRacer(id)!);
+const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris'].map(id => sceneForRacer(id)!);
 
-test('the three authored endings are keyed by stable roster IDs', () => {
-  assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id), ['asaf', 'adey', 'phil']);
-  assert.deepEqual(scenes.map(scene => scene.outcome.code), ['DNF', 'DNF', 'DNS']);
+test('the six authored endings are keyed by stable roster IDs', () => {
+  assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id), ['chris', 'asaf', 'adey', 'paul-a', 'phil', 'rachel-b']);
+  assert.deepEqual(scenes.map(scene => scene.outcome.code), ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -62,6 +62,55 @@ test('the scooter, horn and blackout resolve only after the moving action', () =
   for (const scene of scenes) {
     assert.ok(scene.cues.every((cue, i) => cue.at >= (scene.cues[i - 1]?.at ?? 0) && cue.at + cue.duration * 1000 <= scene.duration));
   }
+});
+
+test('Paul’s cargo loads in stages and only the last rucksack bottoms the suspension', () => {
+  const scene = sceneForRacer('paul-a')!;
+  const opening = sampleScene(scene, 0).layers;
+  const firstLoad = sampleScene(scene, 1970).layers;
+  const loaded = sampleScene(scene, 7310).layers;
+  const bottomed = sampleScene(scene, 11820).layers;
+  assert.notEqual(opening.tent.transform, firstLoad.tent.transform);
+  assert.equal(opening.wagon.transform, 'translate(0 0)');
+  assert.equal(firstLoad.wagon.transform, 'translate(0 2)');
+  assert.equal(loaded.wagon.transform, 'translate(0 11)');
+  assert.equal(loaded['last-rucksack'].opacity, 0);
+  assert.equal(bottomed['last-rucksack'].opacity, 1);
+  assert.equal(bottomed.wagon.transform, 'translate(0 21)');
+  assert.ok(Number(sampleScene(scene, 7980).layers.exhaust.opacity) > .2);
+});
+
+test('Rachel’s failed ignition leads to an estimate, a calendar change and a delayed order', () => {
+  const scene = sceneForRacer('rachel-b')!;
+  assert.equal(sampleScene(scene, 800).layers.component.opacity, 0);
+  assert.equal(sampleScene(scene, 1690).layers.component.opacity, 1);
+  assert.notEqual(sampleScene(scene, 1450).layers.component.transform, sampleScene(scene, 2090).layers.component.transform);
+  assert.equal(sampleScene(scene, 5100).layers['june-eta'].opacity, 1);
+  const wait = sampleScene(scene, 9340).layers;
+  assert.equal(wait['october-eta'].opacity, 1);
+  assert.ok(Number(wait.beard.opacity) > .5);
+  assert.ok(Number(wait['corner-web'].opacity) > .5);
+  assert.equal(wait['delay-alert'].opacity, 0);
+  assert.equal(sampleScene(scene, 11700).layers['delay-alert'].opacity, 1);
+});
+
+test('Chris changes glasses and unfolds the map before the view cuts to the passenger seat', () => {
+  const scene = sceneForRacer('chris')!;
+  const wipe = sampleScene(scene, 1900).layers;
+  assert.ok(Number(wipe.glasses.opacity) > .9);
+  assert.ok(Number(wipe.cloth.opacity) > .9);
+  const spare = sampleScene(scene, 4390).layers;
+  assert.equal(spare['spare-glasses'].opacity, 1);
+  assert.ok(Number(spare.focus.stdDeviation) > 3);
+  const map = sampleScene(scene, 7000).layers;
+  assert.equal(map['road-map'].opacity, 1);
+  assert.equal(map['track-art'].filter, 'url(#chris-vision)');
+  assert.equal(map.curbside.display, 'none');
+  const reveal = sampleScene(scene, 12310).layers;
+  assert.equal(reveal.passenger.opacity, 1);
+  assert.equal(reveal['walking-chris'].opacity, 0);
+  assert.equal(reveal['track-art'].filter, 'none');
+  assert.equal(reveal.cockpit.display, 'none');
 });
 
 test('the shared clock can hand off to a scene, cancel it and replay once', () => {
