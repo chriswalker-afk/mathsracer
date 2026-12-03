@@ -5,14 +5,15 @@ import { ScenePlayer } from '../../src/timeline.ts';
 import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
-const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza']
+const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza',
+  'naomi', 'paul-g', 'jances']
   .map(id => sceneForRacer(id)!);
 
-test('the nine authored endings are keyed by stable roster IDs', () => {
+test('the twelve authored endings are keyed by stable roster IDs', () => {
   assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id),
-    ['chris', 'asaf', 'adey', 'ed', 'kaifa', 'paul-a', 'phil', 'rachel-b', 'millie-syaza']);
+    ['chris', 'asaf', 'adey', 'ed', 'kaifa', 'naomi', 'paul-a', 'phil', 'rachel-b', 'jances', 'paul-g', 'millie-syaza']);
   assert.deepEqual(scenes.map(scene => scene.outcome.code),
-    ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS']);
+    ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -164,6 +165,66 @@ test('both racers move independently on camera and the alert arrives with their 
   assert.equal(coffee['race-alert'].opacity, 0);
   assert.equal(ordered['race-alert'].opacity, 1);
   assert.equal(ordered['next-round'].opacity, 1);
+});
+
+test('Naomi’s plane and postcard arrive before the return route fails', () => {
+  const scene = sceneForRacer('naomi')!;
+  const opening = sampleScene(scene, 1200).layers;
+  const flight = sampleScene(scene, 6570).layers;
+  const arrival = sampleScene(scene, 8280).layers;
+  const postcard = sampleScene(scene, 10030).layers;
+  const searching = sampleScene(scene, 12760).layers;
+  const failure = sampleScene(scene, 15650).layers;
+  assert.equal(opening.grid.opacity, 1);
+  assert.equal(flight.map.opacity, 1);
+  assert.equal(flight.plane.opacity, 1);
+  assert.notEqual(flight.plane.transform, opening.plane.transform);
+  assert.match(String(arrival.plane.transform), /^translate\(330 131\)/);
+  assert.equal(arrival['flight-trace']['stroke-dasharray'], '100 100');
+  assert.equal(postcard.postcard.opacity, 1);
+  assert.equal(searching.postcard.opacity, 0);
+  assert.equal(searching.searching.opacity, 1);
+  assert.equal(searching['no-route'].opacity, 0);
+  assert.equal(searching['route-break'].opacity, 0);
+  assert.equal(failure.searching.opacity, 0);
+  assert.equal(failure['no-route'].opacity, 1);
+  assert.equal(failure['route-break'].opacity, 1);
+});
+
+test('the crew slips into the bottle before the spill and sauce barrier', () => {
+  const scene = sceneForRacer('paul-g')!;
+  const cleaning = sampleScene(scene, 6860).layers;
+  const stumble = sampleScene(scene, 8270).layers;
+  const mess = sampleScene(scene, 10490).layers;
+  const barrier = sampleScene(scene, 14920).layers;
+  assert.equal(cleaning.cleaner.opacity, 1);
+  assert.notEqual(cleaning['slipping-crew'].transform, stumble['slipping-crew'].transform);
+  assert.notEqual(cleaning.bottle.transform, stumble.bottle.transform);
+  assert.equal(stumble['skid-marks'].opacity, 1);
+  assert.equal(cleaning.spill.opacity, 0);
+  assert.equal(mess.spill.opacity, 1);
+  assert.equal(mess['sauce-stream'].opacity, 1);
+  assert.equal(mess.barrier.opacity, 0);
+  assert.equal(barrier.barrier.opacity, 1);
+  assert.notEqual(mess.paul.transform, barrier.paul.transform);
+});
+
+test('Jances dismisses the grid call and adds both velocity and displacement', () => {
+  const scene = sceneForRacer('jances')!;
+  const introduction = sampleScene(scene, 1110).layers;
+  const call = sampleScene(scene, 5530).layers;
+  const dismiss = sampleScene(scene, 6720).layers;
+  const working = sampleScene(scene, 9440).layers;
+  const derived = sampleScene(scene, 14770).layers;
+  assert.equal(introduction.classroom.display, 'none');
+  assert.equal(call['grid-call'].opacity, 1);
+  assert.equal(call['call-two'].opacity, 1);
+  assert.notEqual(call.gesture.transform, dismiss.gesture.transform);
+  assert.equal(working['grid-call'].opacity, 0);
+  assert.equal(working.velocity.opacity, 1);
+  assert.equal(working['motion-equation'].opacity, 0);
+  assert.equal(derived.integral.opacity, 1);
+  assert.equal(derived['motion-equation'].opacity, 1);
 });
 
 test('the shared clock can hand off to a scene, cancel it and replay once', () => {

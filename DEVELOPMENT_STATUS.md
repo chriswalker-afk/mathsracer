@@ -1,5 +1,9 @@
 # Development status
 
+## PR07 — Naomi, Paul G and Jances
+
+The flight, sauce spill and classroom lesson play after the shared launch and lead to their own DNS results. See the [PR07 scenes and acceptance criteria](docs/PR07.md).
+
 ## PR06 — Ed, Kaifa, and Millie and Syaza
 
 The inflatable costume, garden retreat and coffee stop play after the shared launch and end with their own DNS results. See the [PR06 scenes and acceptance criteria](docs/PR06.md).
@@ -43,4 +47,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR07 adds the individual animated scenes for Naomi, Paul G and Jances.
+PR08 adds the individual animated scenes for Rachel G, John and Rachel N.
