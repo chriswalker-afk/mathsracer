@@ -60,6 +60,8 @@ test('the scooter, horn and blackout resolve only after the moving action', () =
   assert.equal(sampleScene(adey, 9250).layers.scooter.opacity, 0);
   assert.equal(sampleScene(adey, 11300).layers.scooter.opacity, 1);
   assert.equal(sampleScene(asaf, 3000).layers.wave.opacity, 0);
+  assert.notEqual(sampleScene(asaf, 200).layers['phone-feed'].transform, sampleScene(asaf, 700).layers['phone-feed'].transform);
+  assert.equal(sampleScene(asaf, 200, true).layers['phone-thumb'].transform, sampleScene(asaf, 700, true).layers['phone-thumb'].transform);
   assert.ok(Number(sampleScene(asaf, 4250).layers.wave.opacity) > .5);
   assert.equal(sampleScene(asaf, 10660).layers.horn.opacity, 1);
   assert.equal(sampleScene(phil, 12000).layers.crowd.opacity, 0);

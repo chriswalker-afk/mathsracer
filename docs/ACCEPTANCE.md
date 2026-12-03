@@ -81,3 +81,8 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 
 - Verify the 24 × 24 scene sprites load for each character and the commentary and results reuse their selection portraits. Inspect the runners, cockpit seats, gardener, classroom, café, postcard and both podium shots for scale and layering at all five sizes.
 - Review 375 original captures at the exact PR head, including Naomi's postcard. Check the moving and held reduced-motion poses of the updated scenes.
+
+## Asaf's phone cutscene
+
+- Check the close-up of the phone and the moving thumb and screen. Verify that Asaf raises the phone during the splash and keeps scrolling through the horn. Check the recap and DNF, and verify that reduced motion holds the phone pose at each beat.
+- Review 380 original captures at the exact PR head, including Asaf's phone close-up at each supported size.

@@ -64,7 +64,7 @@ test('keyboard focus, pause and readable results at 320 CSS pixels', async ({pag
   await expect(status).toHaveText('Countdown: 2');
   await page.clock.fastForward(2200);
   await page.clock.fastForward(1150);
-  await expect(status).toHaveText('Asaf is heading for his car.');
+  await expect(status).toHaveText('Asaf is busy on his phone.');
   await page.clock.fastForward(13000);
   await expect(status).toContainText('Asaf. Did not finish.');
   await expect(button('Select another racer')).toBeFocused();
@@ -74,7 +74,7 @@ test('keyboard focus, pause and readable results at 320 CSS pixels', async ({pag
   for (let i = 0; i < 4; i++) await press('Tab');
   await expect(recap.locator('summary')).toBeFocused();
   await press('Enter');
-  await expect(recap.getByText(/Geckos emerge across the dashboard/)).toBeVisible();
+  await expect(recap.getByText(/He lifts the phone above the wave/)).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
