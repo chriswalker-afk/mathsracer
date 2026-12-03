@@ -1,7 +1,7 @@
 # Asset provenance
 
 - `docs/concept-art/racer-select-approved.png`: approved AI-generated concept art; exact original binary committed; root upload relocated without modification. See its manifest. Never use staff photographs or records in the repository.
-- `src/art.ts`: original procedural neutral helmet symbols and pixel-style track/car shapes for PR00 only, created for this project. They are not portraits and are not the final circuit artwork.
+- `src/art.ts`: original procedural pixel-art track and vehicle shapes for the neutral rehearsal.
 - `src/audio.ts`: original synthesized test tones. No external music, recordings or sound samples.
 - System monospace and system sans-serif fonts only, no redistributed font files.
 - Future production artwork must be independent editable assets; record origin, intended use, attribution or generation details, and asset checksum.
@@ -12,3 +12,9 @@
 - `src/attract.ts`: authored deterministic looping parallax, shot staging, sprite movement and camera paint tracks.
 - `src/timeline.ts`: original short three-part synthesized opening fanfare, square/triangle wave cues. `src/audio.ts` renders and cancels these cues; no external recordings or music.
 - CI asset manifest records SHA-256 and size of these source assets and verifies the approved concept original. The implementation does not load the concept artwork in gameplay.
+
+## PR02 racer portraits
+
+- `src/portraits/*.png` contains 16 separate transparent sprites named by their stable roster IDs. The portraits were generated with OpenAI ImageGen using the approved racer selection concept as the visual reference. The generated atlas was split into individual crops and prepared with hard alpha edges and nearest-neighbor scaling for the game.
+- `millie-syaza.png` is the shared portrait. Millie and Syaza each hold a coffee. Syaza wears a navy hijab and teal outfit, and Kaifa wears a light lavender hijab and pink outfit.
+- The card and the profile reuse the same sprite. The circuit preview reuses the original Bandar Circuit layers. `scripts/assets.mjs` records the byte size and SHA-256 of every portrait alongside the inherited asset manifest.

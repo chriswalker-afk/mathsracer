@@ -29,7 +29,68 @@ test('keyboard roster, preferences, cancellation and replay',async({page})=>{
  await page.reload();await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeVisible();await expect(page.getByRole('button',{name:'CRT: On'})).toBeVisible();await expect(page.getByRole('button',{name:'Sound: Off'})).toBeVisible();
 });
 test('all roster entries are selectable with pointer or touch',async({page},info)=>{
- await page.goto('/');await page.getByRole('button',{name:'Press start'}).click();const roster=page.locator('[data-racer]');for(let i=0;i<16;i++){const b=roster.nth(i);if(info.project.use.hasTouch)await b.tap();else await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-racer][aria-pressed=true]')).toHaveCount(1);await noOverflow(page);}await noOverflow(page);
+ await page.goto('/');
+ await page.getByRole('button',{name:'Press start'}).click();
+ const roster = page.locator('[data-racer]');
+ await expect(roster).toHaveCount(16);
+ const portraits = await roster.locator('img').evaluateAll(images => Promise.all(images.map(async element => {
+  const portrait = element as HTMLImageElement;
+  await portrait.decode();
+  return portrait.currentSrc;
+ })));
+ expect(new Set(portraits).size).toBe(16);
+
+ const profile = page.getByRole('complementary',{name:'Selected racer'});
+ const captures = new Map([['kaifa','11-selection-kaifa'],['millie-syaza','12-selection-duo']]);
+ for (const [index, source] of portraits.entries()) {
+  const card = roster.nth(index);
+  if (info.project.use.hasTouch) await card.tap();
+  else await card.click();
+  await expect(card).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-racer][aria-pressed=true]')).toHaveCount(1);
+  await expect(profile.getByRole('heading')).toHaveText(await card.locator('.racer-name').innerText());
+  await expect(profile.locator('img')).toHaveJSProperty('currentSrc',source);
+  const capture = captures.get((await card.getAttribute('data-racer'))!);
+  if (capture) await evidence(page,info.project.name,capture);
+  else await noOverflow(page);
+ }
+});
+
+test('selected portraits animate and respect reduced motion',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/');
+ await page.getByRole('button',{name:'Press start'}).click();
+ await page.getByRole('button',{name:'Skip intro'}).click();
+ const asaf = page.getByRole('button',{name:'Asaf',exact:true});
+ const frames = await asaf.evaluate(button => {
+  button.click();
+  const portraits = [button.querySelector('img')!, document.querySelector('.profile-art img')!];
+  return portraits.map(portrait => {
+   const [animation] = portrait.getAnimations();
+   if (!animation?.effect) return [];
+   animation.pause();
+   animation.currentTime = 0;
+   const start = getComputedStyle(portrait).transform;
+   animation.currentTime = Number(animation.effect.getTiming().duration) * 0.6;
+   const mid = getComputedStyle(portrait).transform;
+   animation.finish();
+   return [start, mid];
+  });
+ });
+ for (const [start, mid] of frames) {
+  expect(start).toBeDefined();
+  expect(start).not.toBe(mid);
+ }
+
+ await page.getByRole('button',{name:'Motion: Full'}).click();
+ await asaf.focus();
+ await page.keyboard.press('End');
+ const stephen = page.getByRole('button',{name:'Stephen',exact:true});
+ await expect(stephen).toBeFocused();
+ await expect(page.getByRole('complementary',{name:'Selected racer'}).getByRole('heading')).toHaveText('Stephen');
+ const activeAnimations = await page.locator('[data-racer][aria-pressed=true] img, .profile-art img')
+  .evaluateAll(portraits => portraits.map(portrait => portrait.getAnimations().length));
+ expect(activeAnimations).toEqual([0,0]);
 });
 
 test('OS reduced motion, storage denial and focus through automatic transitions',async({page})=>{
