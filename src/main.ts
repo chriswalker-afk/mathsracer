@@ -1,14 +1,15 @@
 import './style.css';
 import './selection.css';
+import './race.css';
 import {ROSTER,racerById,moveSelection} from './roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from './state.ts';
 import type {Event,GameState,Preferences} from './state.ts';
 import {sample,ScenePlayer} from './timeline.ts';
-import type {Phase} from './timeline.ts';
 import {ArcadeAudio} from './audio.ts';
-import {sceneArt} from './art.ts';
 import {brandMark,circuitArt} from './arcade-art.ts';
 import {AttractPlayer,attractFrame,openingFrame,paintCircuit,attractCue} from './attract.ts';
+import {raceFrame} from './race.ts';
+import type {RacePhase} from './race.ts';
 
 const app=document.querySelector<HTMLDivElement>('#app')!;
 function storage(){try{return window.localStorage;}catch{return undefined;}}
@@ -81,6 +82,67 @@ function selectScreen() {
   <div class="actions">${button('Back', 'back')}${button('Confirm racer', 'confirm', true)}</div>
  </section>`;
 }
+
+const raceHeadings = {intro: 'STARTING GRID', countdown: 'GET READY', scene: 'ON TRACK'};
+
+function raceScreen(phase: RacePhase) {
+ const racer = racerById(state.racerId);
+ const signal = phase === 'intro' ? '' : `
+  <div class="starting-signal" data-launch="${phase === 'scene'}">
+   <div class="signal-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+   <span id="race-signal" role="status" aria-atomic="true"></span>
+  </div>`;
+ return `<section class="race-screen">
+  <div class="race-heading">
+   <h1>${raceHeadings[phase]}</h1>
+   <span class="broadcast">● LIVE</span>
+  </div>
+  <div class="race-layout">
+   <div class="race-window">
+    <div class="race-feed-bar"><strong>BANDAR CIRCUIT</strong><span>ROUND 01</span></div>
+    <div class="race-feed">${circuitArt(racer.color)}${signal}</div>
+   </div>
+   <aside class="race-commentary" aria-label="Race commentary" style="--racer:${racer.color}">
+    <div class="broadcast-driver">
+     <div class="broadcast-portrait">${portrait(racer.id)}</div>
+     <div class="broadcast-driver-copy">
+      <strong>${label(racer.name)}</strong>
+      <span>${label(racer.nickname)}</span>
+     </div>
+    </div>
+    <div class="commentator">
+     <span class="eyebrow">COMMENTATOR</span>
+     <p id="race-commentary" role="status" aria-atomic="true"></p>
+    </div>
+   </aside>
+  </div>
+  <div class="actions">${button('Return to racers', 'back')}</div>
+ </section>`;
+}
+
+function resultScreen() {
+ const racer = racerById(state.racerId);
+ return `<section class="race-results">
+  <div class="results-heading">
+   <h1>RACE RESULTS</h1>
+   <span class="eyebrow">ROUND 01 · BANDAR CIRCUIT</span>
+  </div>
+  <div class="finish-board" style="--racer:${racer.color}">
+   <div class="finish-portrait">${portrait(racer.id)}</div>
+   <div class="finish-copy">
+    <h2>${label(racer.name)}</h2>
+    <p>${label(racer.nickname)}</p>
+    <strong class="finish-status">RUN COMPLETE</strong>
+   </div>
+  </div>
+  <div class="actions">
+   ${button('Select another racer', 'back', true)}
+   ${button('Replay race', 'replay')}
+   ${button('Title screen', 'title')}
+  </div>
+ </section>`;
+}
+
 function render(focus=true){
  player.cancel();attract.cancel();audio.stop();audio.setEnabled(!state.preferences.muted);
  let html:string;
@@ -89,10 +151,8 @@ function render(focus=true){
  }else if(state.screen==='opening'){
   html='<section class="opening-screen"><div class="opening-heading"><h1>ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div><div class="opening-layout"><div class="opening-art">'+circuitArt()+'</div><div class="opening-commentary"><span class="eyebrow">RACE CONTROL</span><div id="opening-beat" role="status" aria-live="polite" aria-atomic="true"></div><div class="opening-progress" aria-hidden="true"><i></i><i></i><i></i></div><p>International Grand Prix · Tropical circuit</p></div></div><div class="actions">'+button('Back to title','back')+button('Skip intro','skip-opening',true)+'</div></section>';
  }else if(state.screen==='select'){html=selectScreen();}
- else if(state.screen==='result'){html='<section class="result-screen"><div class="result-mark" aria-hidden="true">✓</div><p class="eyebrow">TIMELINE TEST</p><h1>REHEARSAL COMPLETE</h1><p>Neutral scene completed for '+label(racerById(state.racerId).name)+'.</p><div class="actions">'+button('Select another racer','back',true)+button('Replay rehearsal','replay')+button('Title screen','title')+'</div></section>';}
- else {
-  html='<section class="cinematic"><div class="scene-heading"><h1>'+({'intro':'RACE INTRO','countdown':'GET READY','scene':'REHEARSAL'}[state.screen])+'</h1><span>'+label(racerById(state.racerId).name)+'</span></div><div class="scene-stage">'+sceneArt(racerById(state.racerId).color)+'<div id="beat" class="beat" role="status" aria-live="polite" aria-atomic="true"></div></div><div class="actions">'+button('Return to racers','back')+'</div></section>';
- }
+ else if(state.screen==='result'){html=resultScreen();}
+ else {html=raceScreen(state.screen);}
  app.innerHTML=shell(html);
  if(focus){const target=state.screen==='select'?app.querySelector<HTMLElement>('[data-racer="'+state.racerId+'"]'):state.screen==='title'?app.querySelector<HTMLElement>('[data-action="start"]'):state.screen==='result'?app.querySelector<HTMLElement>('[data-action="back"]'):app.querySelector<HTMLElement>('#screen');target?.focus({preventScroll:true});}
  if(state.screen==='title')startAttract();
@@ -115,14 +175,26 @@ function startOpening(session:number){
   if(last!==frame.beat){beat.textContent=frame.label;progress.forEach((p,i)=>p.classList.toggle('active',i<=frame.beat));last=frame.beat;}
  },cue=>audio.play(cue),()=>dispatch({type:'elapsed',screen:'opening',session}));
 }
-function startPhase(phase:Exclude<Phase,'opening'>,session:number){
- const root=app.querySelector('.scene-stage')!, car=root.querySelector('#car')!, layer=root.querySelector('#camera-layer')!, flag=root.querySelector('#flag')!, beat=root.querySelector<HTMLElement>('#beat')!, wheels=[root.querySelector('#wheel-a')!,root.querySelector('#wheel-b')!];let lastBeat=-1;
- player.play(phase,elapsed=>{
-  const frame=sample(phase,elapsed,state.preferences.reducedMotion);
-  car.setAttribute('transform','translate('+frame.carX+' '+frame.suspension+')');layer.setAttribute('transform','translate('+frame.camera+' 0)');
-  flag.setAttribute('transform','translate(0 '+frame.flagFrame+')');wheels.forEach((wheel,i)=>wheel.setAttribute('transform','translate('+(i===0?13:51)+' 114) rotate('+frame.wheelFrame*90+')'));
-  if(frame.beat!==lastBeat){beat.textContent=frame.label;lastBeat=frame.beat;}
- },cue=>audio.play(cue),()=>dispatch({type:'elapsed',screen:phase,session}));
+function startPhase(phase: RacePhase, session: number) {
+ const root = app.querySelector('.race-feed .circuit-art')!;
+ const commentary = app.querySelector('#race-commentary')!;
+ const indicator = app.querySelector<HTMLElement>('.starting-signal');
+ const signal = indicator?.querySelector('#race-signal');
+ let lastSignal: string | null | undefined;
+
+ player.play(phase, elapsed => {
+  const frame = raceFrame(phase, elapsed, state.preferences.reducedMotion);
+  paintCircuit(root, frame.circuit);
+  if (commentary.textContent !== frame.commentary) commentary.textContent = frame.commentary;
+  if (indicator && signal && lastSignal !== frame.signal) {
+   indicator.hidden = frame.signal === null;
+   indicator.dataset.lamps = String(frame.lamps);
+   signal.textContent = frame.signal;
+   lastSignal = frame.signal;
+  }
+ }, cue => {
+  if (!document.hidden) audio.play(cue);
+ }, () => dispatch({type: 'elapsed', screen: phase, session}));
 }
 function updateSelection(){
  for(const b of app.querySelectorAll<HTMLButtonElement>('[data-racer]')){const selected=b.dataset.racer===state.racerId;b.setAttribute('aria-pressed',String(selected));b.tabIndex=selected?0:-1;}

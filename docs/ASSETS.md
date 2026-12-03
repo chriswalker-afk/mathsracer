@@ -1,8 +1,7 @@
 # Asset provenance
 
 - `docs/concept-art/racer-select-approved.png`: approved AI-generated concept art; exact original binary committed; root upload relocated without modification. See its manifest. Never use staff photographs or records in the repository.
-- `src/art.ts`: original procedural pixel-art track and vehicle shapes for the neutral rehearsal.
-- `src/audio.ts`: original synthesized test tones. No external music, recordings or sound samples.
+- `src/audio.ts` synthesizes the game's sound using Web Audio.
 - System monospace and system sans-serif fonts only, no redistributed font files.
 - Future production artwork must be independent editable assets; record origin, intended use, attribution or generation details, and asset checksum.
 
@@ -18,3 +17,8 @@
 - `src/portraits/*.png` contains 16 separate transparent sprites named by their stable roster IDs. The portraits were generated with OpenAI ImageGen using the approved racer selection concept as the visual reference. The generated atlas was split into individual crops and prepared with hard alpha edges and nearest-neighbor scaling for the game.
 - `millie-syaza.png` is the shared portrait. Millie and Syaza each hold a coffee. Syaza wears a navy hijab and teal outfit, and Kaifa wears a light lavender hijab and pink outfit.
 - The card and the profile reuse the same sprite. The circuit preview reuses the original Bandar Circuit layers. `scripts/assets.mjs` records the byte size and SHA-256 of every portrait alongside the inherited asset manifest.
+
+## PR03 race broadcast
+
+- The race feed reuses the original circuit layers and racer sprites. The featured car uses the selected racer's roster colour, and CSS and HTML render the countdown lights and result card.
+- `src/race.ts` stages the race camera and moving cars. `src/timeline.ts` supplies the caption timing, pitch sweeps, filtered crowd noise and arcade cues.

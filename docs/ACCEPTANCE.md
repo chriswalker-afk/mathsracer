@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats; no final comedy scenes.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the seven original PR00 captures, four PR01 captures and two PR02 captures at each viewport. Verify dimensions and checksums and inspect all thirteen original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the seven PR00 capture slots, four PR01 captures, two PR02 captures and four PR03 captures at each viewport. Verify dimensions and checksums and inspect all seventeen original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -20,3 +20,10 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Retain all 24 inherited unit tests and 35 inherited browser journeys. Run the added motion journey at every viewport. Verify all 16 portrait files load, each entry has a distinct asset, and the selected card and profile show the same portrait. Check that names wrap at word boundaries.
 - Check the selection motion at distinct frames and confirm that reduced motion disables it for both portraits. Retain native keyboard focus and pointer and touch activation.
 - Keep the original roster capture with Stephen selected. Add captures with Kaifa and with Millie and Syaza selected. Review all 65 originals and verify the portrait manifest at the exact PR head.
+
+## PR03 additional gates
+
+- Run 28 unit tests and 50 browser journeys. Confirm the chosen portrait, name and car palette carry through the race, and the same racer is available on replay and return.
+- Verify the 3–2–1–GO sequence, commentated shots, readable start lights, camera and car movement, and static reduced-motion shots. Check that the selected car fits the camera and that the lights stay clear of the cars.
+- Check race audio opt-in, mute and cancellation for both the crowd and engine sources. Verify the results card and its replay, roster and title controls.
+- Review all 85 originals at the exact PR head. Add the second grid shot, the remaining two countdown numbers and the finish shot across all sizes.

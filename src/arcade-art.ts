@@ -76,9 +76,12 @@ function car(body:string,light:string,shadow:string,number:string):string{
  '<text x="45.5" y="28.5" font-size="7" font-family="monospace" font-weight="bold" text-anchor="middle" fill="#1b2342">'+number+'</text>'+
  [19,70].map(x=>'<g transform="translate('+x+' 31)">'+path('M-7 -5H-5V-7H5V-5H7V5H5V7H-5V5H-7Z','#10162b')+'<g data-wheel="">'+rect(-4,-4,8,8,'#7788a2')+rect(-2,-3,4,6,'#c6d8e0')+rect(-3,-1,6,2,'#192e4d')+'</g></g>').join('')+rect(4,18,15,2,'#071c44')+rect(4,15,3,5,'#1a2444');
 }
-export function circuitArt():string {
+export function circuitArt(featuredColor?: string):string {
  const sky=rect(0,0,384,216,'#236bd8')+Array.from({length:12},(_,i)=>rect(0,i*8,384,8,['#1557c6','#195dce','#2069d7','#2776de','#3182e5','#3c91ea','#4da1ec','#60b4ed','#76c4ee','#8ed4ed','#a4dfec','#c0e9e6'][i])).join('');
  const hills=hill(-30,63,161,40,'#317cae')+hill(80,58,145,45,'#377faa')+hill(220,62,190,41,'#397fa3')+hill(-40,81,170,32,'#258b85')+hill(160,77,240,36,'#24917e');
+ const blueCar = featuredColor
+  ? car(featuredColor, `color-mix(in srgb, ${featuredColor}, #fff 55%)`, `color-mix(in srgb, ${featuredColor}, #172549 50%)`, '02')
+  : car('#2586ea','#87d8ff','#194d9a','02');
  return '<svg class="circuit-art" aria-hidden="true" viewBox="0 0 384 216" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="circuit-clip"><rect width="384" height="216"/></clipPath></defs><g clip-path="url(#circuit-clip)">'+sky+
  group('clouds',cloud(10,13,1)+cloud(104,23,.8)+cloud(273,13,1.2)+cloud(360,36,.8)+cloud(-50,37,.7))+
  group('hills',hills)+
@@ -88,7 +91,7 @@ export function circuitArt():string {
  group('crowd',fans())+group('barriers',barriers())+group('road',road())+
  group('grid',checker(190,153,2,12,4)+checker(222,153,2,12,4))+
  group('car-red',car('#e73944','#ff9a4c','#99263c','01'))+
- group('car-blue',car('#2586ea','#87d8ff','#194d9a','02'))+
+ group('car-blue',blueCar)+
  group('car-gold',car('#f1b82b','#fff08a','#b56b1b','03'))+
  '</g>'+group('speed',Array.from({length:12},(_,i)=>rect((i*37)%384,157+(i*11)%43,10+(i%3)*7,1,'#c1e5ee')).join(''))+
  '</g></svg>';
