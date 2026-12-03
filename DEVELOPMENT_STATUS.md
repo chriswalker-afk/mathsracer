@@ -20,3 +20,6 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 ## Next work
 
 PR01 — Retro arcade visual identity, title screen and opening cinematic. **Planned, not implemented.** Read docs/PR01.md, docs/PR00.md, docs/ACCEPTANCE.md, docs/ASSETS.md, docs/concept-art/README.md and the final PR00 checkpoint. Start from current verified main. Preserve all inherited gates, and inspect actual original-resolution new visual evidence before merging. Plan PR02 only after PR01 passes.
+
+## PR01 work in progress
+Branch `pr01-arcade-identity`, based on verified main `e1b52181f4ebdc7633f66116233073f869425cc0`; main CI 47045842404 successful. Implemented original layered logical-pixel SVG assets, custom bitmap logo, animated title and rotating highlights, three-shot opening with skip/back and deterministic audio cues. Inherited neutral rehearsal and stable roster retained; inherited unit setup adapted to new opening transition. Added seven unit tests and three browser journeys per viewport plus four additional screenshot beats per viewport. Require 24 unit tests, 35 browser journeys, 55 original PNGs, asset manifest and exact-head visual acceptance before merge. No PR02 implementation or deployment.

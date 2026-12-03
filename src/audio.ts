@@ -11,7 +11,7 @@ export class ArcadeAudio {
   if(!this.enabled||!this.context||this.context.state!=='running')return;
   try{
    const context=this.context, oscillator=context.createOscillator(), gain=context.createGain(), start=context.currentTime;
-   oscillator.type='square';oscillator.frequency.value=cue.tone;gain.gain.setValueAtTime(0.025,start);gain.gain.exponentialRampToValueAtTime(0.0001,start+cue.duration);
+   oscillator.type=cue.wave??'square';oscillator.frequency.value=cue.tone;gain.gain.setValueAtTime(Math.min(.07,Math.max(.001,cue.gain??.025)),start);gain.gain.exponentialRampToValueAtTime(0.0001,start+cue.duration);
    oscillator.connect(gain);gain.connect(context.destination);this.active.add(oscillator);
    oscillator.onended=()=>{this.active.delete(oscillator);oscillator.disconnect();gain.disconnect();};
    oscillator.start(start);oscillator.stop(start+cue.duration);
