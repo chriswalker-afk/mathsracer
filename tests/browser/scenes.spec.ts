@@ -18,6 +18,7 @@ interface Story {
   punchAttribute?: string;
   caption: string;
   captures: readonly [string, string, string];
+  startsBeforeCountdown?: boolean;
   before?: readonly LayerCheck[];
   after: readonly LayerCheck[];
 }
@@ -116,6 +117,31 @@ const stories: readonly Story[] = [
     after: [['classroom', 'display', 'inline'], ['grid-call', 'opacity', '0'], ['motion-equation', 'opacity', '1']],
     captures: ['51-jances-grid-call', '52-jances-equations', '53-jances-result'],
   },
+  {
+    id: 'rachel-g', name: 'Rachel G', code: '1ST PLACE', detail: 'Race completed before countdown.',
+    startsBeforeCountdown: true,
+    actionAt: 6240, actionShot: '3', motion: 'timing-board', effect: 'lap-record',
+    punchAt: 13710, punch: 'trophy', punchShot: '5', caption: 'Just a shrug. The grid is still waiting.',
+    punchAttribute: 'opacity', before: [['lap-record', 'opacity', '0'], ['podium', 'display', 'none']],
+    after: [['grid-view', 'display', 'none'], ['podium', 'display', 'inline'], ['trophy', 'opacity', '1']],
+    captures: ['54-rachel-g-lap-record', '55-rachel-g-podium', '56-rachel-g-result'],
+  },
+  {
+    id: 'john', name: 'John', code: 'RACE SUSPENDED', detail: 'Excessive orange luminosity.',
+    actionAt: 6920, actionShot: '2', motion: 'sunglasses-left', effect: 'exposure-meter',
+    punchAt: 14240, punch: 'orbital-spot', punchShot: '4', caption: 'You can see Bandar Circuit from orbit.',
+    punchAttribute: 'opacity', before: [['orbital-view', 'display', 'none'], ['sunglasses-left', 'opacity', '0']],
+    after: [['grid-view', 'display', 'none'], ['orbital-view', 'display', 'inline'], ['orbital-spot', 'opacity', '1']],
+    captures: ['57-john-exposure', '58-john-orbit', '59-john-result'],
+  },
+  {
+    id: 'rachel-n', name: 'Rachel N', code: 'DNS', detail: 'More important things to do.',
+    actionAt: 9380, actionShot: '3', motion: 'lesson-desk', effect: 'classroom',
+    punchAt: 15300, punch: 'traffic-assessment', punchShot: '5', caption: 'Green. They’ve got it.',
+    punchAttribute: 'opacity', before: [['classroom', 'opacity', '0'], ['traffic-assessment', 'opacity', '0']],
+    after: [['start-panel', 'opacity', '0'], ['traffic-assessment', 'data-signal', 'ready'], ['ready-lamp', 'opacity', '1'], ['answer', 'opacity', '1']],
+    captures: ['60-rachel-n-classroom', '61-rachel-n-assessment', '62-rachel-n-result'],
+  },
 ];
 
 async function checkLayers(stage: Locator, checks: readonly LayerCheck[] = []) {
@@ -152,8 +178,16 @@ for (const story of stories) {
     const portrait = await chosen.locator('img').getAttribute('src');
     await expect(page.getByText(story.detail)).toHaveCount(0);
     await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
-    await launch(page);
-    await page.clock.runFor(1040);
+    if (story.startsBeforeCountdown) {
+      await page.clock.runFor(1500);
+      await expect(page.locator('.race-feed [data-layer="car-blue"]')).toHaveAttribute('visibility', 'hidden');
+      await expect(page.locator('[data-cutscene], #race-signal')).toHaveCount(0);
+      await page.clock.runFor(1660);
+      await expect(page.locator('#race-signal')).toHaveCount(0);
+    } else {
+      await launch(page);
+      await page.clock.runFor(1040);
+    }
 
     const stage = page.locator(`[data-cutscene="${story.id}"]`);
     await expect(stage).toHaveAttribute('data-shot', '0');
@@ -183,6 +217,7 @@ for (const story of stories) {
     await expect(page.getByRole('heading', {name: story.name, exact: true})).toBeVisible();
     await expect(page.locator('.finish-portrait img')).toHaveAttribute('src', portrait!);
     await expect(page.locator('.finish-status')).toHaveText(story.code);
+    await expect(page.locator('.finish-status')).toHaveAttribute('data-outcome', story.code);
     await expect(page.getByText(story.detail, {exact: true})).toBeVisible();
     await evidence(page, info.project.name, story.captures[2]);
     await page.getByRole('button', {name: 'Select another racer'}).click({force: true});
@@ -295,4 +330,55 @@ test('the reduced-motion classroom holds the grid call and advances to the deriv
   await expect(page.getByRole('button', {name: 'Jances', exact: true})).toBeFocused();
   await page.clock.runFor(18000);
   await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
+});
+
+test('Rachel G wins before any start signal, and cancelling a replay clears the scene', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await choose(page, 'Rachel G');
+  await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
+  await page.clock.runFor(3160);
+  const stage = page.locator('[data-cutscene="rachel-g"]');
+  await expect(stage).toHaveAttribute('data-shot', '0');
+  await expect(page.locator('#race-signal')).toHaveCount(0);
+  await page.clock.runFor(6380);
+  await expect(stage).toHaveAttribute('data-shot', '3');
+  const timing = stage.locator('[data-part="timing-board"]');
+  const pose = await timing.getAttribute('transform');
+  await page.clock.runFor(800);
+  await expect(timing).toHaveAttribute('transform', pose!);
+  await checkLayers(stage, [['lap-record', 'opacity', '1']]);
+  await page.clock.runFor(9270);
+  await expect(page.locator('.finish-status')).toHaveText('1ST PLACE');
+  await expect(page.getByRole('button', {name: 'Select another racer'})).toBeFocused();
+
+  await page.getByRole('button', {name: 'Replay race'}).click({force: true});
+  await page.clock.runFor(3160);
+  await expect(stage).toHaveAttribute('data-shot', '0');
+  await expect(page.locator('#race-signal')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Rachel G', exact: true})).toBeFocused();
+  await page.clock.runFor(17000);
+  await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
+});
+
+test('John’s reduced-motion wash stays inside the feed, then cuts to orbit', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await choose(page, 'John');
+  await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
+  await launch(page);
+  await page.clock.runFor(9870);
+  const stage = page.locator('[data-cutscene="john"]');
+  await expect(stage).toHaveAttribute('data-shot', '3');
+  await checkLayers(stage, [['orange-wash', 'opacity', '1']]);
+  await expect(page.getByRole('button', {name: 'Return to racers'})).toBeVisible();
+  await expect(page.locator('#race-commentary')).toHaveCSS('opacity', '1');
+  await page.clock.runFor(1000);
+  await checkLayers(stage, [['orange-wash', 'opacity', '1']]);
+  await page.clock.runFor(2550);
+  await expect(stage).toHaveAttribute('data-shot', '4');
+  await checkLayers(stage, [['orbital-spot', 'opacity', '1']]);
+  await expect(stage.locator('[data-part="orange-wash"]')).not.toBeVisible();
+  await noOverflow(page);
+  await page.clock.runFor(4200);
+  await expect(page.locator('.finish-status')).toHaveText('RACE SUSPENDED');
 });

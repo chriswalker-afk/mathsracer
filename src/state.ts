@@ -1,4 +1,5 @@
 import { ROSTER } from './roster.ts';
+import { sceneForRacer } from './scenes/index.ts';
 export type Screen = 'title'|'opening'|'select'|'intro'|'countdown'|'scene'|'result';
 export interface Preferences { readonly muted: boolean; readonly reducedMotion: boolean; readonly crt: boolean }
 export interface GameState { readonly screen: Screen; readonly racerId: string; readonly session: number; readonly preferences: Preferences }
@@ -12,8 +13,10 @@ export function reduce(state: GameState,event: Event): GameState {
     case 'select': return state.screen === 'select' && ROSTER.some(r=>r.id===event.id) && state.racerId!==event.id ? {...state,racerId:event.id} : state;
     case 'confirm': return state.screen === 'select' ? {...state,screen:'intro',session:state.session+1} : state;
     case 'elapsed': {
-      const next=advance[state.screen];
-      return next && state.screen===event.screen && state.session===event.session ? {...state,screen:next} : state;
+      if (state.screen !== event.screen || state.session !== event.session) return state;
+      const beforeCountdown = state.screen === 'intro' && sceneForRacer(state.racerId)?.startsBeforeCountdown;
+      const next = beforeCountdown ? 'scene' : advance[state.screen];
+      return next ? {...state,screen:next} : state;
     }
     case 'back': return state.screen === 'title' ? state : {...state,screen:state.screen==='select'||state.screen==='opening'?'title':'select',session:state.session+1};
     case 'title': return state.screen==='title'?state:{...state,screen:'title',session:state.session+1};

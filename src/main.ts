@@ -13,7 +13,7 @@ import {raceFrame} from './race.ts';
 import type {RacePhase} from './race.ts';
 import {sceneForRacer} from './scenes/index.ts';
 import {sampleScene,scenePainter} from './scenes/scene.ts';
-import type {RacerScene} from './scenes/scene.ts';
+import type {OutcomeCode, RacerScene} from './scenes/scene.ts';
 
 const app=document.querySelector<HTMLDivElement>('#app')!;
 function storage(){try{return window.localStorage;}catch{return undefined;}}
@@ -124,13 +124,20 @@ function raceScreen(phase: RacePhase) {
  </section>`;
 }
 
+const resultAbbreviations: Partial<Record<OutcomeCode, string>> = {DNF: 'Did not finish', DNS: 'Did not start'};
+
 function resultScreen() {
  const racer = racerById(state.racerId);
  const ending = sceneForRacer(racer.id)?.outcome;
- const result = ending
-  ? `<abbr class="finish-status" data-outcome="${ending.code}" title="${ending.code === 'DNF' ? 'Did not finish' : 'Did not start'}">${ending.code}</abbr>
-     <p class="finish-detail">${label(ending.detail)}</p>`
-  : '<strong class="finish-status">RUN COMPLETE</strong>';
+ let result = '<strong class="finish-status">RUN COMPLETE</strong>';
+ if (ending) {
+  const {code, detail} = ending;
+  const expansion = resultAbbreviations[code];
+  const badge = expansion
+   ? `<abbr class="finish-status" data-outcome="${code}" title="${expansion}">${code}</abbr>`
+   : `<strong class="finish-status" data-outcome="${code}">${code}</strong>`;
+  result = `${badge}<p class="finish-detail">${label(detail)}</p>`;
+ }
  return `<section class="race-results">
   <div class="results-heading">
    <h1>RACE RESULTS</h1>
@@ -206,11 +213,19 @@ function startRacerScene(scene: RacerScene, session: number) {
 }
 
 function startPhase(phase: RacePhase, session: number) {
+ const racerScene = sceneForRacer(state.racerId);
+ const scene = phase === 'scene' ? racerScene : undefined;
+ if (scene?.startsBeforeCountdown) {
+  startRacerScene(scene, session);
+  return;
+ }
  const root = app.querySelector('.race-feed .circuit-art')!;
+ if (phase === 'intro' && racerScene?.startsBeforeCountdown) {
+  root.querySelector('[data-layer="car-blue"]')?.setAttribute('visibility', 'hidden');
+ }
  const commentary = app.querySelector('#race-commentary')!;
  const indicator = app.querySelector<HTMLElement>('.starting-signal');
  const signal = indicator?.querySelector('#race-signal');
- const scene = phase === 'scene' ? sceneForRacer(state.racerId) : undefined;
  let lastSignal: string | null | undefined;
 
  player.play(scene ? sharedLaunch : phase, elapsed => {

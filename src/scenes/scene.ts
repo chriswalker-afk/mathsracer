@@ -1,12 +1,14 @@
 import type { Beat, Playback } from '../timeline.ts';
 
 export type SceneLayers = Readonly<Record<string, Readonly<Record<string, string | number>>>>;
+export type OutcomeCode = 'DNF' | 'DNS' | '1ST PLACE' | 'RACE SUSPENDED';
 
 export interface RacerScene extends Playback {
   readonly id: string;
   readonly location: string;
+  readonly startsBeforeCountdown?: boolean;
   readonly beats: readonly (Beat & { readonly still: number })[];
-  readonly outcome: { readonly code: 'DNF' | 'DNS'; readonly detail: string };
+  readonly outcome: { readonly code: OutcomeCode; readonly detail: string };
   readonly art: () => string;
   readonly layers: (time: number) => SceneLayers;
 }

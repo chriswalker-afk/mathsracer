@@ -42,3 +42,8 @@
 
 - Naomi's flight map and postcard, Paul G's condiments and pit crew, and Jances's classroom and chalk diagrams use original hand-authored logical-pixel SVG. The scenes reuse the accepted racer portraits, existing car geometry and Bandar Circuit backdrop.
 - The three scene sources define the flight and return route, the spread of the sauce, the staged chalk work, and the associated reduced-motion poses and synthesized cues.
+
+## PR08 individual scenes
+
+- Rachel G's timing board and trophy, John's exposure meter and orbital view, and Rachel N's students, classroom and learning lights are original hand-authored logical-pixel SVG. The scenes reuse the Bandar Circuit backdrop, the existing car geometry and the approved racer portraits.
+- The scene sources define the animated camera and prop layers, reduced-motion poses and original synthesized cues, including the distant boom, exposure ticks and classroom chimes.
