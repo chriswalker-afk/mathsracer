@@ -1,33 +1,7 @@
 import {test,expect} from '@playwright/test';
 import type {Page} from '@playwright/test';
-import {mkdir} from 'node:fs/promises';
-async function noOverflow(page:Page){
- const result=await page.evaluate(()=>{
-  const v={width:innerWidth,height:innerHeight};const bad=[...document.querySelectorAll<HTMLElement>('button,.profile,.race-window,.race-commentary,.finish-board,h1,header,footer')].filter(el=>{const r=el.getBoundingClientRect();return r.width===0||r.height===0||r.left<-.5||r.right>v.width+.5||r.top<-.5||r.bottom>v.height+.5;}).map(el=>el.textContent?.trim().slice(0,60));
-  return {width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,v,bad};
- });
- expect(result.bad).toEqual([]);expect(result.width).toBeLessThanOrEqual(result.v.width);expect(result.height).toBeLessThanOrEqual(result.v.height);
-}
+import {evidence,noOverflow} from './evidence.ts';
 const screen=(page:Page,name:string)=>page.locator('[data-screen="'+name+'"]');
-async function evidence(page: Page, project: string, name: string) {
- await noOverflow(page);
- const unobstructed = await page.evaluate(() => {
-  const feed = document.querySelector('.race-feed');
-  if (!feed) return true;
-  const bounds = feed.getBoundingClientRect();
-  const selected = feed.querySelector('[data-layer="car-blue"]')!.getBoundingClientRect();
-  const fullyInFrame = selected.left >= bounds.left - .5 && selected.right <= bounds.right + .5
-   && selected.top >= bounds.top - .5 && selected.bottom <= bounds.bottom + .5;
-  const signal = feed.querySelector('.starting-signal:not([hidden])')?.getBoundingClientRect();
-  const cars = [...feed.querySelectorAll('[data-layer^="car-"]')].map(car => car.getBoundingClientRect());
-  return fullyInFrame && (!signal || cars.every(car => car.top >= signal.bottom
-   || car.bottom <= signal.top || car.right <= signal.left || car.left >= signal.right));
- });
- expect(unobstructed).toBe(true);
- const folder = 'evidence/' + project;
- await mkdir(folder, {recursive: true});
- await page.screenshot({path: folder + '/' + name + '.png', animations: 'disabled'});
-}
 
 test('full race broadcast, countdown, moving cars and results', async ({page}, info) => {
  const errors: string[] = [];

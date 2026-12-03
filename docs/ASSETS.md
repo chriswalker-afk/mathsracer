@@ -22,3 +22,8 @@
 
 - The race feed reuses the original circuit layers and racer sprites. The featured car uses the selected racer's roster colour, and CSS and HTML render the countdown lights and result card.
 - `src/race.ts` stages the race camera and moving cars. `src/timeline.ts` supplies the caption timing, pitch sweeps, filtered crowd noise and arcade cues.
+
+## PR04 individual scenes
+
+- The original parking lot, vehicles, scooter, aquamarine coupe, wave, geckos, clock, caretaker and track props are hand-authored logical-pixel SVG layers under `src/scenes`. The two grid scenes reuse the original circuit artwork, and driver sprites reuse the accepted Asaf and Phil portraits.
+- Each scene's source contains its motion, reduced-motion poses and original Web Audio cues. The CI asset manifest records these sources alongside the inherited artwork and portraits.
