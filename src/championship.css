@@ -230,7 +230,7 @@
     max-block-size: min(28dvh, 235px);
   }
 
-  #standings-results + .standings-scroll {
+  .standings-layout[data-complete="false"] #standings-results + .standings-scroll {
     max-block-size: min(35dvh, 300px);
   }
 

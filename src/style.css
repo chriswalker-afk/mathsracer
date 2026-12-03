@@ -144,7 +144,7 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
  .opening-screen,.race-screen{width:min(100%, 760px);margin-inline:auto}
  .opening-screen{gap:8px}
  .opening-layout {
-  grid-template-columns: minmax(0, min(55%, max(220px, (100dvh - 170px) * 16 / 9))) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(55%, max(220px, (100dvh - 178px) * 16 / 9))) minmax(0, 1fr);
   gap: 14px;
  }
  .opening-commentary {
