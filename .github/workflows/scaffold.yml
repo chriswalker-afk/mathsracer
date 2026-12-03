@@ -1,13 +1,12 @@
 name: Scaffold CI
 on:
   pull_request:
-  push:
-    branches: [pr00-project-foundation]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,21 +14,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - name: Bootstrap lock if absent (temporary PR00 only)
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-            node -e "const s=require('fs').readFileSync('package-lock.json').toString('base64').match(/.{1,3000}/g);s.forEach((x,i)=>console.log('LOCK64 '+i+'/'+s.length+' '+x))"
-          fi
       - run: npm ci
       - run: npm test
       - run: npm run build
+  artwork:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Verify approved artwork (required before merge)
         run: |
           test -f docs/concept-art/racer-select-approved.png
           echo '08b92ec9b44c5edfda8a6e877aae0fac68a1e29e42f822583d8e98be0ce97265  docs/concept-art/racer-select-approved.png' | sha256sum -c -
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -41,9 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - run: |
-          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
-          npm ci
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:browser -- --project=${{ matrix.viewport }}
