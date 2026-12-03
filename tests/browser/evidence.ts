@@ -20,9 +20,13 @@ export async function evidence(page: Page, project: string, name: string) {
  await noOverflow(page);
  const unobstructed = await page.evaluate(() => {
   const feed = document.querySelector('.race-feed');
-  const car = feed?.querySelector('[data-layer="car-blue"]');
-  if (!feed || !car) return true;
+  if (!feed) return true;
   const bounds = feed.getBoundingClientRect();
+  const caption = document.querySelector('#race-commentary')?.getBoundingClientRect();
+  if (caption && caption.width && caption.height && caption.left < bounds.right && caption.right > bounds.left
+   && caption.top < bounds.bottom && caption.bottom > bounds.top) return false;
+  const car = feed.querySelector('[data-layer="car-blue"]');
+  if (!car) return true;
   const selected = car.getBoundingClientRect();
   const fullyInFrame = selected.left >= bounds.left - .5 && selected.right <= bounds.right + .5
    && selected.top >= bounds.top - .5 && selected.bottom <= bounds.bottom + .5;

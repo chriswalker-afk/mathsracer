@@ -217,6 +217,10 @@
 }
 
 @media (max-width: 620px) and (orientation: portrait) {
+  .arcade-copy [data-action="standings"] {
+    min-height: 40px;
+  }
+
   .championship-heading,
   .standings-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -224,6 +228,14 @@
 
   .standings-scroll {
     max-block-size: min(28dvh, 235px);
+  }
+
+  .standings-layout[data-complete="false"] #standings-results + .standings-scroll {
+    max-block-size: min(35dvh, 300px);
+  }
+
+  .standings-layout[data-complete="true"] .standings-scroll {
+    max-block-size: min(46dvh, 390px);
   }
 
   .standings-panel td,
@@ -246,10 +258,6 @@
 
   .standings-actions [data-action="ceremony"] {
     grid-column: 1 / -1;
-  }
-
-  .awards-screen .race-commentary {
-    display: block;
   }
 
   .awards-screen #race-commentary {

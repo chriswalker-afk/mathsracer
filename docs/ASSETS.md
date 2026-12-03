@@ -56,3 +56,7 @@
 
 - `src/music.ts` contains the original title and race arrangements, selection cues, record scratch and outcome phrases. The game synthesizes the bass, power chords, melody, percussion and pitch sweeps in Web Audio. The asset manifest records the score source checksum along with the scene and portrait sources.
 - Adey's brake lamps and scooter stop, Ed's trapped pose and staged deflation, and the sauce crew's reaction use original SVG layers and timed sound effects.
+
+## PR11 browser icon
+
+- `public/favicon.png` is an original 32 × 32 pixel rendering of the cabinet's checkerboard motif. The CI asset manifest records its SHA-256 and size.

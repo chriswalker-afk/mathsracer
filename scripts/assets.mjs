@@ -8,6 +8,7 @@ const scenes = (await readdir(sceneDirectory)).filter(file => file.endsWith('.ts
 const paths=[
  'docs/concept-art/racer-select-approved.png', 'src/arcade-art.ts', 'src/attract.ts',
  'src/timeline.ts', 'src/audio.ts', 'src/music.ts', 'src/race.ts',
+ 'public/favicon.png',
  ...scenes.map(file => `${sceneDirectory}/${file}`),
  ...portraits.map(file => `${portraitDirectory}/${file}`),
 ];

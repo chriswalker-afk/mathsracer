@@ -1,5 +1,9 @@
 # Development status
 
+## PR11 — Visual polish and production release
+
+The cabinet has a framed title panel, matching broadcast headings, wider portrait captions and a taller mobile standings list. See the [PR11 release record](docs/PR11.md) and [production site](https://grandprix.mrwalkermaths.com/).
+
 ## PR10 — Sound, animation and comedic timing
 
 The sound preference now enables original arcade music, roster feedback, score breaks and result jingles. New holds give the parking, dinosaur and sauce scenes time to set up their punchlines. See the [PR10 scope and acceptance criteria](docs/PR10.md).
@@ -56,7 +60,3 @@ The selection screen has 16 independent portraits, a responsive 4 × 4 roster, a
 17/17 unit tests; 20/20 browser journeys; 35/35 original PNGs retrieved, inspected and independently SHA-256/dimension verified (7 per viewport: 1440×900, 1280×720, 1024×768, 844×390, 390×844). Typecheck, Vite build and npm audit (zero vulnerabilities) passed. Artwork at docs/concept-art/racer-select-approved.png is the exact approved original, 2,668,242 bytes, SHA-256 08b92ec9b44c5edfda8a6e877aae0fac68a1e29e42f822583d8e98be0ce97265. Root upload was relocated without re-encoding.
 
 Earlier runner incompatibility, dependency audit advisories, missing PNG and visual caption/letterbox defects were corrected and rerun. Neutral fixtures only; no final portraits, individual comedy scenes or public deployment.
-
-## Next work
-
-PR11 completes graphical acceptance and prepares the production release.

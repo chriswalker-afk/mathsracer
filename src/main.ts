@@ -122,7 +122,7 @@ function raceScreen(phase: RacePhase) {
    <span id="race-signal"></span>
   </div>`;
  return `<section class="race-screen">
-  <div class="race-heading">
+  <div class="race-heading broadcast-heading">
    <h1 id="screen-heading">${raceHeadings[phase]}</h1>
    <span class="broadcast">● LIVE</span>
   </div>
@@ -236,7 +236,7 @@ function standingsScreen() {
 
 function ceremonyScreen() {
  return `<section class="race-screen awards-screen">
-  <h1 id="screen-heading">Championship awards</h1>
+  <div class="broadcast-heading"><h1 id="screen-heading">Championship awards</h1></div>
   <div class="race-layout">
    <div class="race-window">
     <div class="race-feed-bar"><strong>BANDAR CIRCUIT</strong><span>ROUND 01</span></div>
@@ -271,7 +271,7 @@ function titleScreen() {
 
 function openingScreen() {
  return `<section class="opening-screen">
-  <div class="opening-heading"><h1 id="screen-heading">ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div>
+  <div class="opening-heading broadcast-heading"><h1 id="screen-heading">ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div>
   <div class="opening-layout">
    <div class="opening-art">${circuitArt()}</div>
    <div class="opening-commentary">
