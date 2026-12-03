@@ -15,6 +15,6 @@ for(const view of (await readdir(root)).filter(x=>/^\d+x\d+$/.test(x)).sort()){
   }
  }
 }
-if(records.length!==6)throw Error('Expected six original screenshots per viewport job, got '+records.length);
+if(records.length!==7)throw Error('Expected seven original screenshots per viewport job, got '+records.length);
 const manifest={commit:process.env.GITHUB_SHA??'local',head:process.env.HEAD_SHA??'local',records};
 await writeFile(root+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');console.log('EVIDENCE_MANIFEST '+JSON.stringify(manifest));

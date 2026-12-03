@@ -9,15 +9,15 @@ async function noOverflow(page:Page){
  expect(result.bad).toEqual([]);expect(result.width).toBeLessThanOrEqual(result.v.width);expect(result.height).toBeLessThanOrEqual(result.v.height);
 }
 const screen=(page:Page,name:string)=>page.locator('[data-screen="'+name+'"]');
-async function evidence(page:Page,project:string,name:string){await noOverflow(page);const folder='evidence/'+project;await mkdir(folder,{recursive:true});await page.screenshot({path:folder+'/'+name+'.png',animations:'disabled'});}
-test('complete neutral cinematic and five actual screen captures',async({page},info)=>{
+async function evidence(page:Page,project:string,name:string){await noOverflow(page);const unobstructed=await page.evaluate(()=>{const car=document.querySelector('.scene-stage #car'),caption=document.querySelector('.scene-stage #beat');if(!car||!caption)return true;const a=car.getBoundingClientRect(),b=caption.getBoundingClientRect();return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom;});expect(unobstructed).toBe(true);const folder='evidence/'+project;await mkdir(folder,{recursive:true});await page.screenshot({path:folder+'/'+name+'.png',animations:'disabled'});}
+test('complete neutral cinematic and seven actual screen captures',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');await expect(screen(page,'title')).toBeVisible();await evidence(page,info.project.name,'01-title');
  await page.getByRole('button',{name:'Press start'}).click();await expect(screen(page,'select')).toBeVisible();await expect(page.locator('[data-racer]')).toHaveCount(16);
  await page.getByRole('button',{name:'Stephen',exact:true}).click();await expect(page.getByRole('heading',{name:'Stephen',exact:true})).toBeVisible();await evidence(page,info.project.name,'02-selection');
  await page.getByRole('button',{name:'Confirm racer'}).click();await expect(screen(page,'intro')).toBeVisible();await evidence(page,info.project.name,'03-intro');
  await expect(screen(page,'countdown')).toBeVisible({timeout:5000});await evidence(page,info.project.name,'04-countdown');
- await expect(screen(page,'scene')).toBeVisible({timeout:5000});await evidence(page,info.project.name,'05-scene');
+ await expect(screen(page,'scene')).toBeVisible({timeout:5000});const car=page.locator('.scene-stage #car');const initial=await car.getAttribute('transform');await evidence(page,info.project.name,'05-scene');await expect(page.getByText('Trackside pass',{exact:true})).toBeVisible({timeout:3000});await expect.poll(()=>car.getAttribute('transform')).not.toBe(initial);await evidence(page,info.project.name,'05b-scene-cut');
  await expect(screen(page,'result')).toBeVisible({timeout:6000});await expect(page.getByText('Neutral scene completed for Stephen.')).toBeVisible();await evidence(page,info.project.name,'06-result');
  await page.getByRole('button',{name:'Select another racer'}).click();await expect(screen(page,'select')).toBeVisible();await expect(page.getByRole('button',{name:'Stephen',exact:true})).toHaveAttribute('aria-pressed','true');expect(errors).toEqual([]);
 });
