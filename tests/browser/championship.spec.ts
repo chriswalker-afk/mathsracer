@@ -129,9 +129,11 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   await expect(stage.locator('image')).toHaveCount(1);
   await expect(caption).toHaveText('Please welcome your champion.');
   await evidence(page, info.project.name, '66-awards-podium');
+  const podiumTop = await stage.evaluate(art => art.getBoundingClientRect().top);
   await page.clock.fastForward(3900);
   const final = 'After an exhaustive championship featuring fifteen entrants, we are delighted to confirm that one participant has successfully operated a motor vehicle.';
   await expect(caption).toHaveText(final);
+  expect(await stage.evaluate(art => art.getBoundingClientRect().top)).toBeCloseTo(podiumTop, 0);
   await evidence(page, info.project.name, '67-awards-announcement');
   await page.clock.fastForward(20000);
   await expect(caption).toHaveText(final);

@@ -251,6 +251,10 @@
   .awards-screen .race-commentary {
     display: block;
   }
+
+  .awards-screen #race-commentary {
+    min-height: 5lh;
+  }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
