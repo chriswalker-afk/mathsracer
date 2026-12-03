@@ -5,6 +5,7 @@ import type { RacerScene } from './scene.ts';
 
 const colour = racerById('rachel-g').color;
 const gold = '#ffc955';
+const lapTime = '00:00.004';
 
 function waitingGrid(): string {
   return circuitBackdrop() +
@@ -22,11 +23,11 @@ function timingBoard(): string {
     part('pending-time', pixelText('--:--.---', 107, 73, 25, '#7397a9')) +
     part('lap-record', rect(176, 29, 105, 13, '#5f433a') +
       pixelText('LAP RECORD', 184, 39, 11, '#ffeb91') +
-      pixelText('00:00.004', 107, 68, 25, '#ffe179') +
+      pixelText(lapTime, 107, 68, 25, '#ffe179') +
       pixelText('RACHEL G', 107, 81, 10, '#badde4'));
 }
 
-function trophy(): string {
+export function podiumTrophy(): string {
   return path('M-29-45H29V-35H40V-21L31-11H19L11-1H5V14H18V26H-19V14H-6V1L-16-4-21-12H-32L-41-22V-35H-29ZM-32-30V-24L-26-18H-23L-27-30ZM27-30L23-18H26L33-24V-30Z', '#5b443f') +
     path('M-25-41H25V-25L18-11 9-4H3V17H14V22H-15V17H-2V-3H-8L-18-11-25-25Z', gold) +
     path('M-22-39H-11L-7-13-16-17-21-27ZM18-39H24V-26L17-13 9-9 17-22Z', '#ffed98') +
@@ -35,7 +36,7 @@ function trophy(): string {
     part('trophy-glint', path('M15-42H18V-47H21V-42H26V-39H21V-34H18V-39H15Z', '#fff8ce'));
 }
 
-function champion(): string {
+export function rachelGPodiumPose(): string {
   return path('M-19 1H19L23 5H-23Z', '#233051') +
     path('M-14-24H14L12-7H16V0H2V-8H-2V0H-17V-7H-13Z', '#263050') +
     part('shoulders', path('M-18-43L-11-49H11L20-40 16-20H-16Z', '#442a5b') +
@@ -67,8 +68,8 @@ function podium(): string {
     rect(137, 165, 109, 41, '#9b714a') +
     pixelText('2', 96, 202, 18, '#d8e9df') + pixelText('1', 182, 199, 28, '#fff0b2') +
     pixelText('3', 275, 204, 18, '#d8e9df') +
-    part('champion', champion()) +
-    part('trophy', trophy());
+    part('champion', rachelGPodiumPose()) +
+    part('trophy', podiumTrophy());
 }
 
 const shockwave = '<path d="M-29 0H29M-51 8H49M-37 16H33" stroke="#f9d4ce" stroke-width="2" fill="none"/>' +
@@ -79,7 +80,7 @@ export const rachelGScene: RacerScene = {
   location: 'STARTING GRID',
   startsBeforeCountdown: true,
   duration: 15400,
-  outcome: {code: '1ST PLACE', detail: 'Race completed before countdown.'},
+  outcome: {code: '1ST PLACE', detail: 'Race completed before countdown.', lapTime},
   beats: [
     {at: 0, still: 1510, label: 'We’re coming up to Rachel G’s slot.'},
     {at: 2160, still: 2510, label: 'The slot is empty. Where is she?'},
