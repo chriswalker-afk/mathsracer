@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROSTER,racerById,moveSelection} from '../../src/roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from '../../src/state.ts';
-import {sample,timeline,crossedCues,ScenePlayer} from '../../src/timeline.ts';
+import {sample,timeline,crossedCues,ScenePlayer,sampleTrack,sampleTimeline} from '../../src/timeline.ts';
 import type {Clock,Phase} from '../../src/timeline.ts';
 const prefs={muted:true,reducedMotion:false,crt:false};
 const entered=()=>reduce(reduce(initialState(prefs),{type:'start'}),{type:'confirm'});
@@ -23,3 +23,11 @@ function fake(){let t=0,id=0;const queue=new Map<number,()=>void>();const clock:
 test('player catches up from frame gaps and completes once',()=>{const f=fake();let complete=0;const frames:number[]=[];const tones:number[]=[];const p=new ScenePlayer(f.clock);p.play('countdown',x=>frames.push(x),c=>tones.push(c.tone),()=>complete++);f.step(2500);f.step(700);f.step(1000);assert.deepEqual(frames,[0,2500,3000]);assert.equal(tones.length,3);assert.equal(complete,1);assert.equal(f.queue.size,0);});
 test('cancel, replacement and replay cannot leak frames or callbacks',()=>{const f=fake(),p=new ScenePlayer(f.clock);let completed=0,frames=0;p.play('scene',()=>frames++,()=>{},()=>completed++);const stale=[...f.queue.values()][0];p.cancel();stale();f.step(5000);assert.equal(frames,1);assert.equal(completed,0);p.play('intro',()=>frames++,()=>{},()=>completed++);p.play('countdown',()=>frames++,()=>{},()=>completed++);f.step(3000);assert.equal(completed,1);assert.equal(f.queue.size,0);});
 test('cancel inside frame handler suppresses remaining cues and completion',()=>{const f=fake(),p=new ScenePlayer(f.clock);let cues=0,complete=0;p.play('scene',()=>p.cancel(),()=>cues++,()=>complete++);assert.equal(cues,0);assert.equal(complete,0);assert.equal(f.queue.size,0);});
+
+test('data-driven camera hold, cut, interpolation and looping frames',()=>{
+ assert.equal(sample('scene',1199).camera,-12);assert.equal(sample('scene',1200).camera,-28);assert.equal(sample('scene',2600).camera,-48);
+ assert.equal(sampleTrack({kind:'keys',keys:[{at:0,value:0},{at:200,value:20}]},100),10);
+ assert.equal(sampleTrack({kind:'cycle',period:100,frames:3},350),0);
+ assert.equal(sampleTrack({kind:'cycle',period:100,frames:3},250,true),0);
+ const def=timeline('scene');assert.deepEqual(sampleTimeline(def,2222),sample('scene',2222));
+});

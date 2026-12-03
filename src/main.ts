@@ -68,7 +68,9 @@ function dispatch(event:Event){
  const old=state;state=reduce(state,event);if(state===old)return;
  if(event.type==='select'){updateSelection();return;}
  if(event.type==='preference'){updatePreferences();return;}
+ const preferred=event.type==='elapsed'&&document.activeElement instanceof HTMLElement?document.activeElement.dataset.pref:undefined;
  render();
+ if(preferred)app.querySelector<HTMLElement>('[data-pref="'+preferred+'"]')?.focus({preventScroll:true});
 }
 app.addEventListener('click',e=>{
  if(!(e.target instanceof Element))return;const b=e.target.closest<HTMLButtonElement>('button');if(!b)return;

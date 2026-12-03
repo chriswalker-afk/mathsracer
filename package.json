@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.16.0"
+    "node": "22.23.5"
   },
   "scripts": {
     "dev": "vite",
@@ -16,8 +16,8 @@
     "evidence:manifest": "node scripts/evidence.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.52.0",
-    "typescript": "5.8.3",
-    "vite": "6.3.5"
+    "@playwright/test": "1.65.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
   }
 }

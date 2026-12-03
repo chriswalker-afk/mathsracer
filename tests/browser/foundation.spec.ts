@@ -29,5 +29,18 @@ test('keyboard roster, preferences, cancellation and replay',async({page})=>{
  await page.reload();await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeVisible();await expect(page.getByRole('button',{name:'CRT: On'})).toBeVisible();await expect(page.getByRole('button',{name:'Sound: Off'})).toBeVisible();
 });
 test('all roster entries are selectable with pointer or touch',async({page},info)=>{
- await page.goto('/');await page.getByRole('button',{name:'Press start'}).click();const roster=page.locator('[data-racer]');for(let i=0;i<16;i++){const b=roster.nth(i);if(info.project.use.hasTouch)await b.tap();else await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-racer][aria-pressed=true]')).toHaveCount(1);}await noOverflow(page);
+ await page.goto('/');await page.getByRole('button',{name:'Press start'}).click();const roster=page.locator('[data-racer]');for(let i=0;i<16;i++){const b=roster.nth(i);if(info.project.use.hasTouch)await b.tap();else await b.click();await expect(b).toHaveAttribute('aria-pressed','true');await expect(page.locator('[data-racer][aria-pressed=true]')).toHaveCount(1);await noOverflow(page);}await noOverflow(page);
+});
+
+test('OS reduced motion, storage denial and focus through automatic transitions',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>{Storage.prototype.getItem=function(){throw Error('storage blocked');};Storage.prototype.setItem=function(){throw Error('storage blocked');};});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeVisible();
+ await page.getByRole('button',{name:'Press start'}).click();await page.getByRole('button',{name:'Confirm racer'}).click();
+ await page.getByRole('button',{name:'Motion: Reduced'}).focus();
+ await expect(screen(page,'countdown')).toBeVisible({timeout:5000});
+ await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeFocused();
+ await page.getByRole('button',{name:'Motion: Reduced'}).click();await expect(page.getByRole('button',{name:'Motion: Full'})).toBeVisible();
+ await page.getByRole('button',{name:'Return to racers'}).click();await expect(screen(page,'select')).toBeVisible();expect(errors).toEqual([]);
 });
