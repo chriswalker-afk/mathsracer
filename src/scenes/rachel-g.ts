@@ -1,19 +1,26 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { driver, ease, laneDashes, openTrack, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 const colour = racerById('rachel-g').color;
 const gold = '#ffc955';
 const lapTime = '00:00.004';
 
-function waitingGrid(): string {
-  return circuitBackdrop() +
-    place(raceCar('#e85051', '#ffa674', '#9c3046', '01'), 'translate(23 144) scale(1.15)') +
-    place(raceCar('#dea83a', '#ffe68b', '#a6652e', '03'), 'translate(260 135) scale(1.18)') +
-    path('M124 171H248V198H124Z', '#303153') +
-    '<path d="M125 173H246V197H125Z" stroke="#f4acd2" stroke-width="2" stroke-dasharray="6 4" fill="none"/>' +
-    pixelText('02', 177, 189, 12, '#efadd2');
+function parkedCar(): string {
+  return raceCar(colour, '#ffb5e1', '#8b2b6a', '02') +
+    part('door-gap', path('M34 19H57V26H34Z', '#15233f')) +
+    part('open-door', path('M34 19H57V28L50 31H34Z', '#51224c') +
+      path('M35 20H55V27L50 29H35Z', colour) + rect(37, 22, 5, 2, '#e7a7d0'));
+}
+
+function finishLine(): string {
+  const checks = Array.from({length: 24}, (_, i) => {
+    const row = Math.floor(i / 2);
+    return rect(i % 2 * 4, 155 + row * 4, 4, 4, (i % 2 + row) % 2 ? '#f6ebd2' : '#1d2647');
+  }).join('');
+  return rect(4, 115, 2, 38, '#d2dceb') + rect(-21, 117, 53, 16, '#192f52') +
+    pixelText('FINISH', -15, 129, 11, '#ffe58b') + checks;
 }
 
 function timingBoard(): string {
@@ -59,8 +66,6 @@ function podium(): string {
     place(raceCar('#dea83a', '#ffe68b', '#a6652e', '03'), 'translate(288 119) scale(.82)') +
     rect(88, 22, 212, 77, '#202b50') + checks + rect(91, 51, 206, 44, '#20375c') +
     pixelText('WINNER’S PODIUM', 116, 76, 16, '#ffdf92') +
-    rect(19, 37, 58, 28, '#182c49') + pixelText('GRID', 27, 49, 10, '#bcd0df') +
-    path('M27 54H38V60H27ZM42 54H53V60H42ZM57 54H68V60H57Z', '#687787') +
     path('M65 211H321L337 216H52Z', '#242b48') +
     path('M69 180H129V160H251V185H316V211H69Z', '#2b3557') +
     rect(73, 181, 61, 28, '#607b96') + rect(249, 186, 63, 23, '#607b96') +
@@ -72,53 +77,73 @@ function podium(): string {
     part('trophy', podiumTrophy());
 }
 
-const shockwave = '<path d="M-29 0H29M-51 8H49M-37 16H33" stroke="#f9d4ce" stroke-width="2" fill="none"/>' +
-  path('M-70 6H-61V11H-70ZM-47 20H-37V25H-47ZM46 22H58V26H46ZM62 3H71V7H62Z', '#fff1be');
+const paceLines = path('M-58 8H-23V10H-58ZM-75 19H-30V21H-75ZM-49 34H-14V36H-49Z', '#f4b5dc') +
+  rect(-61, 43, 37, 2, '#b6cee3');
 
 export const rachelGScene: RacerScene = {
   id: 'rachel-g',
   scoreBreak: {beat: 2, scratch: false},
-  location: 'STARTING GRID',
-  startsBeforeCountdown: true,
-  duration: 15400,
-  recap: 'Rachel G’s grid slot is empty. A sonic boom and a four-millisecond lap record reveal she has already raced. She shrugs on the winner’s podium as the grid waits.',
-  outcome: {code: '1ST PLACE', detail: 'Race completed before countdown.', lapTime},
+  location: 'ON TRACK',
+  duration: 13600,
+  recap: 'After the green light, Rachel G steps out of her car and runs the race on foot. She passes the cars, crosses the finish line first, and sets a four-millisecond lap record. On the winner’s podium, she gives a shrug.',
+  outcome: {code: '1ST PLACE', detail: 'Won the race on foot.', lapTime},
   beats: [
-    {at: 0, still: 1510, label: 'We’re coming up to Rachel G’s slot.'},
-    {at: 2160, still: 2510, label: 'The slot is empty. Where is she?'},
-    {at: 3450, still: 3720, label: 'Was that a sonic boom?'},
-    {at: 5050, still: 6390, label: 'Four milliseconds. A new lap record.'},
-    {at: 7830, still: 9670, label: 'She’s already on the podium.'},
-    {at: 11220, still: 13760, label: 'Just a shrug. The grid is still waiting.'},
+    {at: 0, still: 1120, label: 'Rachel G steps out of her car.'},
+    {at: 1350, still: 2220, label: 'She’s taking this one on foot.'},
+    {at: 2540, still: 4830, label: 'She’s sprinting past the field.'},
+    {at: 6840, still: 7660, label: 'Four milliseconds. A lap record on foot.'},
+    {at: 8750, still: 9860, label: 'Rachel G wins on foot.'},
+    {at: 10900, still: 12180, label: 'Just a shrug from the winner.'},
   ],
   cues: [
-    {at: 0, tone: 1050, duration: .55, noise: true, gain: .025},
-    {at: 2220, tone: 410, duration: .17, wave: 'triangle'},
-    {at: 3450, tone: 570, duration: .36, noise: true, gain: .049},
-    {at: 3480, tone: 76, duration: .57, sweepTo: 38, wave: 'sine', gain: .042},
-    {at: 5050, tone: 784, duration: .17, wave: 'square', gain: .024},
-    {at: 5290, tone: 988, duration: .22, wave: 'triangle', gain: .03},
-    {at: 7830, tone: 597, duration: .59, noise: true, gain: .019},
-    {at: 9100, tone: 523, duration: .26, wave: 'triangle', gain: .03},
-    {at: 9360, tone: 659, duration: .28, wave: 'triangle', gain: .029},
-    {at: 9630, tone: 784, duration: .45, wave: 'sine', gain: .032},
-    {at: 12740, tone: 790, duration: .2, sweepTo: 564, wave: 'sine', gain: .02},
+    {at: 540, tone: 760, duration: .21, noise: true, gain: .019},
+    {at: 1680, tone: 310, duration: .13, wave: 'triangle'},
+    {at: 2550, tone: 640, duration: .35, sweepTo: 1180, noise: true, gain: .026},
+    ...[2640, 2930, 3190, 3430, 3660, 3880, 4090, 4290, 4490, 4690, 4890, 5090, 5290, 5490, 5690, 5890, 6090, 6290, 6490, 6690]
+      .map((at, i) => ({at, tone: i % 2 ? 285 : 360, duration: .072, noise: true, gain: .018})),
+    {at: 6860, tone: 784, duration: .17, wave: 'square', gain: .024},
+    {at: 7100, tone: 988, duration: .22, wave: 'triangle', gain: .03},
+    {at: 8780, tone: 597, duration: .59, noise: true, gain: .019},
+    {at: 9040, tone: 523, duration: .26, wave: 'triangle', gain: .03},
+    {at: 9300, tone: 659, duration: .28, wave: 'triangle', gain: .029},
+    {at: 9560, tone: 784, duration: .45, wave: 'sine', gain: .032},
+    {at: 11940, tone: 790, duration: .2, sweepTo: 564, wave: 'sine', gain: .02},
   ],
-  art: () => stage('rachel-g', part('grid-view',
-    part('grid-camera', waitingGrid()) + part('shockwave', shockwave) +
-    part('timing-board', timingBoard())) + part('podium', podium())),
+  art: () => stage('rachel-g', part('footrace', openTrack() + part('lane-dashes', laneDashes()) +
+    part('finish-line', finishLine()) +
+    part('red-rival', raceCar('#e85051', '#ffa674', '#9c3046', '01')) +
+    part('gold-rival', raceCar('#dea83a', '#ffe68b', '#a6652e', '03')) +
+    part('parked-car', parkedCar()) + part('pace-lines', paceLines) +
+    part('runner', driver('rachel-g', colour)) + part('timing-board', timingBoard())) + part('podium', podium())),
   layers: time => {
-    const zoom = ease(time, 120, 2890);
-    const boom = ease(time, 3450, 3690) * (1 - ease(time, 3790, 4700));
-    const timing = ease(time, 4190, 4840);
-    const record = ease(time, 5050, 5580);
-    const winner = time >= 7830;
-    const shrug = ease(time, 11220, 12310) * (1 - ease(time, 13880, 14860));
+    const door = ease(time, 220, 600) * (1 - ease(time, 1370, 2070));
+    const exit = ease(time, 320, 1560);
+    const lead = ease(time, 0, 2510);
+    const chase = ease(time, 2460, 6530);
+    const coast = ease(time, 6530, 7550);
+    const pace = ease(time, 2460, 3020) * (1 - ease(time, 6940, 7570));
+    const stride = Math.sin((time - 2460) / 68) * pace;
+    const runnerX = 108 + 43 * exit + 109 * chase + 50 * coast;
+    const runnerY = 166 + 28 * exit - 7 * Math.abs(stride);
+    const timing = ease(time, 6600, 6930);
+    const record = ease(time, 6840, 7220);
+    const winner = time >= 8750;
+    const shrug = ease(time, 10900, 12030) * (1 - ease(time, 12580, 13340));
     return {
-      'grid-view': {display: winner ? 'none' : 'inline'},
-      'grid-camera': {transform: `${translate(-23 * zoom, -17 * zoom)} scale(${1 + .13 * zoom})`},
-      shockwave: {transform: `${translate(197 + 39 * boom, 166)} scale(${.4 + 1.1 * boom} 1)`, opacity: boom},
-      'timing-board': {transform: translate(0, -22 * (1 - timing)), opacity: timing},
+      footrace: {display: winner ? 'none' : 'inline'},
+      'lane-dashes': {transform: translate(-(Math.floor(528 * chase + 56 * coast) % 28), 0)},
+      'finish-line': {transform: translate(303 - 62 * ease(time, 6000, 7650), 0), opacity: ease(time, 5880, 6360)},
+      'red-rival': {transform: `${translate(197 + 71 * lead - 311 * chase, 145)} scale(.86)`},
+      'gold-rival': {transform: `${translate(282 + 61 * lead - 341 * chase, 154)} scale(.84)`},
+      'parked-car': {transform: `${translate(32 - 153 * chase, 145)} scale(1.29)`},
+      'door-gap': {opacity: door},
+      'open-door': {transform: `rotate(${Math.round(38 * door)} 34 19)`, opacity: door},
+      runner: {transform: `${translate(runnerX, runnerY)} rotate(${Math.round(12 * pace)}) scale(1.12)`, opacity: ease(time, 380, 1050)},
+      'leg-left': {transform: `rotate(${Math.round(59 * stride)})`},
+      'leg-right': {transform: `rotate(${Math.round(-59 * stride)})`},
+      'driver-arm': {transform: `rotate(${Math.round(-26 * pace - 61 * stride)})`},
+      'pace-lines': {transform: translate(runnerX, 150), opacity: .74 * pace},
+      'timing-board': {transform: translate(0, -15 * (1 - timing)), opacity: timing},
       'pending-time': {opacity: 1 - record},
       'lap-record': {opacity: record},
       podium: {display: winner ? 'inline' : 'none'},

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { championshipEntries, ENDING_KEY_PREFIX } from '../../src/championship.ts';
+import { ENDING_KEY_PREFIX, requiredEndings } from '../../src/championship.ts';
 import { sceneForRacer } from '../../src/scenes/index.ts';
 import { evidence, noOverflow } from './evidence.ts';
 
@@ -27,10 +27,8 @@ async function selectRacer(page: Page, id: string) {
 async function showScene(page: Page, id: string) {
   const scene = sceneForRacer(id);
   await page.clock.fastForward(3180);
-  if (!scene?.startsBeforeCountdown) {
-    await page.clock.fastForward(3090);
-    if (scene) await page.clock.fastForward(1110);
-  }
+  await page.clock.fastForward(3090);
+  if (scene) await page.clock.fastForward(1110);
   if (scene) await expect(page.locator(`[data-cutscene="${id}"]`)).toBeVisible();
 }
 
@@ -40,9 +38,9 @@ async function finishRace(page: Page, id: string) {
   await expect(page.getByRole('heading', {name: 'Race results'})).toBeVisible();
 }
 
-async function progress(page: Page, total: number) {
+async function progress(page: Page, total: number, recorded = total) {
   await expect(page.locator('#ending-progress')).toHaveJSProperty('value', total);
-  await expect(endings(page)).toHaveCount(total);
+  await expect(endings(page)).toHaveCount(recorded);
 }
 
 test('standings collect unique race results and restore the lap record after reload', async ({page}, info) => {
@@ -95,7 +93,7 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   await openStandings(page);
   await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
   const last = 'rachel-g';
-  const earlier = championshipEntries.filter(({racer}) => racer.id !== last);
+  const earlier = requiredEndings.filter(({racer}) => racer.id !== last);
   for (const {racer} of earlier) {
     await selectRacer(page, racer.id);
     await finishRace(page, racer.id);
@@ -144,7 +142,7 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   expect(errors).toEqual([]);
 });
 
-test('cancellation and the shared run leave the collection alone, and blocked storage still allows discovery', async ({page}) => {
+test('Stephen records a bonus DNF without advancing the awards, even with storage blocked', async ({page}) => {
   await page.addInitScript(() => {
     Storage.prototype.getItem = function () { throw Error('storage denied'); };
     Storage.prototype.setItem = function () { throw Error('storage denied'); };
@@ -160,19 +158,20 @@ test('cancellation and the shared run leave the collection alone, and blocked st
   await selectRacer(page, 'stephen');
   await finishRace(page, 'stephen');
   await openStandings(page);
-  await progress(page, 0);
+  await progress(page, 0, 1);
+  await expect(page.locator('[data-ending="stephen"] [data-outcome="DNF"]')).toHaveText('DNF');
   await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
   await selectRacer(page, 'asaf');
   await finishRace(page, 'asaf');
   await openStandings(page);
-  await progress(page, 1);
+  await progress(page, 1, 2);
   await expect(endings(page).first()).toHaveAttribute('data-ending', 'asaf');
 });
 
 test('the unlocked ceremony holds reduced-motion poses and replays cleanly after cancellation', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.addInitScript(keys => keys.forEach(key => localStorage.setItem(key, '1')),
-    championshipEntries.map(({racer}) => ENDING_KEY_PREFIX + racer.id));
+    requiredEndings.map(({racer}) => ENDING_KEY_PREFIX + racer.id));
   await begin(page);
   await openStandings(page);
   await ceremony(page).click({force: true});

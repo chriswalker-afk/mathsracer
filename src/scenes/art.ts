@@ -1,4 +1,4 @@
-import { path, rect } from '../arcade-art.ts';
+import { circuitBackdrop, path, rect } from '../arcade-art.ts';
 
 export function stage(id: string, art: string): string {
   return `<svg class="circuit-art" data-cutscene="${id}" aria-hidden="true" viewBox="0 0 384 216" shape-rendering="crispEdges">${art}</svg>`;
@@ -28,6 +28,14 @@ export function portraitSprite(id: string, x: number, y: number, width: number, 
 
 export function pixelText(text: string, x: number, y: number, size: number, fill: string): string {
   return `<text x="${x}" y="${y}" font-family="monospace" font-weight="bold" font-size="${size}" fill="${fill}">${text}</text>`;
+}
+
+export function openTrack(): string {
+  return circuitBackdrop() + rect(0, 154, 384, 49, '#343a58') + rect(0, 184, 384, 2, '#262b48');
+}
+
+export function laneDashes(): string {
+  return Array.from({length: 16}, (_, i) => rect(i * 28 - 4, 175, 17, 2, '#b5b8c6')).join('');
 }
 
 export function driver(id: string, colour: string): string {

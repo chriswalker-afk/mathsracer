@@ -6,6 +6,8 @@ export const championshipEntries = ROSTER.flatMap(racer => {
   return scene ? [{racer, outcome: scene.outcome}] : [];
 });
 
+export const requiredEndings = championshipEntries.filter(({racer}) => racer.id !== 'stephen');
+
 export const ENDING_KEY_PREFIX = 'faculty-grand-prix.endings.v1.';
 
 export function discoverEnding(endings: readonly string[], id: string): readonly string[] {
@@ -13,7 +15,7 @@ export function discoverEnding(endings: readonly string[], id: string): readonly
 }
 
 export function championshipComplete(endings: readonly string[]): boolean {
-  return championshipEntries.every(({racer}) => endings.includes(racer.id));
+  return requiredEndings.every(({racer}) => endings.includes(racer.id));
 }
 
 export function readEndings(storage: Pick<Storage, 'getItem'> | undefined): string[] {

@@ -13,11 +13,12 @@ import { philScene } from './phil.ts';
 import { rachelScene } from './rachel-b.ts';
 import { rachelGScene } from './rachel-g.ts';
 import { rachelNScene } from './rachel-n.ts';
+import { stephenScene } from './stephen.ts';
 import type { RacerScene } from './scene.ts';
 
 const scenes = new Map([
   adeyScene, asafScene, chrisScene, edScene, jancesScene, johnScene, kaifaScene, millieSyazaScene,
-  naomiScene, paulScene, paulGScene, philScene, rachelScene, rachelGScene, rachelNScene,
+  naomiScene, paulScene, paulGScene, philScene, rachelScene, rachelGScene, rachelNScene, stephenScene,
 ].map(scene => [scene.id, scene]));
 
 export function sceneForRacer(id: string): RacerScene | undefined {
