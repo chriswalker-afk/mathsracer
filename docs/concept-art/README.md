@@ -11,7 +11,8 @@
 - SHA-256: `08b92ec9b44c5edfda8a6e877aae0fac68a1e29e42f822583d8e98be0ce97265`
 - Generation provenance: AI-generated concept art iterated using user-supplied reference photographs and user feedback.
 - Source: final 16-entry artwork approved in conversation on 3 December 2026.
-- Status: **binary upload pending**. The GitHub connector does not have access to the raw bytes of the generated chat attachment. Upload the original PNG with the exact filename above. Verify against the SHA-256 before marking the asset complete.
+- Git blob SHA-1: `82fe6ad8a3fcdf4e38e29f7a5ca76cf651d99de3`.
+- Status: **original binary present**. The root upload in main commit `00347e60436d963dd82e7c4b5b083d75afed9d27` matched the local original's Git blob hash and size. PR00 relocates this exact blob to the intended path (no re-encoding). CI independently checks the SHA-256 at the checked-out head.
 
 Once uploaded, the concept is available at [racer-select-approved.png](racer-select-approved.png).
 

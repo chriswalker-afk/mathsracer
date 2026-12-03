@@ -1,0 +1,23 @@
+{
+  "name": "faculty-grand-prix",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.23.5"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/unit/*.test.ts",
+    "test:browser": "playwright test",
+    "evidence:manifest": "node scripts/evidence.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

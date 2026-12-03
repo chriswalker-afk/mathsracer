@@ -8,7 +8,7 @@ The approved direction is chunky 16-bit pixel art, saturated arcade colours, bit
 
 The final 16-entry, 4-by-4 concept is approved, including Stephen Prince (The Rust Rocket). Preserve the visual treatment and keep the selected-racer detail panel on desktop. The final selection screen is an interactive UI assembled from independent assets, not a flattened screenshot.
 
-The artwork PNG is not yet committed: the available GitHub connection accepts text and base64 but cannot directly access the chat image's binary bytes. The exact approved PNG is ready for upload as `docs/concept-art/racer-select-approved.png`. Its [asset manifest](docs/concept-art/README.md) records original dimensions, bytes, provenance and SHA-256. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
+The exact approved PNG was uploaded to the repository root and has been relocated without alteration to [`docs/concept-art/racer-select-approved.png`](docs/concept-art/racer-select-approved.png) in PR00. The original Git blob and SHA-256 are tracked by the asset manifest and CI. Its [asset manifest](docs/concept-art/README.md) records original dimensions, bytes, provenance and SHA-256. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
 
 ## Next step — PR00: Project foundation
 
