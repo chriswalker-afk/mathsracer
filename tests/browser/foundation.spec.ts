@@ -10,10 +10,12 @@ test('full race broadcast, countdown, moving cars and results', async ({page}, i
  const commentary = page.locator('#race-commentary');
  const signal = page.locator('#race-signal');
  const car = page.locator('.race-feed [data-layer="car-blue"]');
+ await page.clock.install();
  await page.goto('/');
  await expect(screen(page, 'title')).toBeVisible();
  await capture('01-title');
  await page.getByRole('button', {name: 'Press start'}).click();
+ await page.clock.fastForward(3900);
  await expect(screen(page, 'select')).toBeVisible();
  await expect(page.locator('[data-racer]')).toHaveCount(16);
  const stephen = page.getByRole('button', {name: 'Stephen', exact: true});
@@ -22,39 +24,47 @@ test('full race broadcast, countdown, moving cars and results', async ({page}, i
  await expect(page.getByRole('heading', {name: 'Stephen', exact: true})).toBeVisible();
  await capture('02-selection');
 
- await page.getByRole('button', {name: 'Confirm racer'}).click();
+ await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 600)));
+ await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
  await expect(page.getByRole('heading', {name: 'Starting grid'})).toBeVisible();
  await expect(commentary).toHaveText('Welcome to the grid at Bandar Circuit!');
  await expect(page.locator('.broadcast-portrait img')).toHaveAttribute('src', portrait!);
  await expect(car.locator('[fill="#8d53d8"]')).toHaveCount(1);
  await capture('03-intro');
+ await page.clock.runFor(1620);
  await expect(commentary).toHaveText('Engines up. Watch the lights!');
  await capture('13-grid-ready');
 
+ await page.clock.runFor(1530);
  await expect(page.getByRole('heading', {name: 'Get ready'})).toBeVisible();
  const countdown = [['3', '04-countdown'], ['2', '14-countdown-two'], ['1', '15-countdown-one']];
  for (const [number, file] of countdown) {
   await expect(signal).toHaveText(number);
   await expect(page.locator('.starting-signal')).toHaveAttribute('data-lamps', number);
   await capture(file);
+  await page.clock.runFor(1000);
  }
  await expect(signal).toHaveText('GO!');
  await expect(commentary).toHaveText('And we’re underway!');
  const initial = await car.getAttribute('transform');
  await capture('05-scene');
- await expect(commentary).toHaveText('The field charges into turn one!');
+ await page.clock.runFor(680);
+ await expect(car).not.toHaveAttribute('transform', initial!);
+ await page.clock.runFor(500);
+ await expect(commentary).toHaveText('Stephen takes turn one.');
  await expect(signal).toBeHidden();
- await expect.poll(() => car.getAttribute('transform')).not.toBe(initial);
  await capture('05b-scene-cut');
- await expect(commentary).toHaveText('Across the line at Bandar Circuit!');
- await capture('16-race-finish');
+ await page.clock.runFor(6820);
+ await expect(page.locator('[data-cutscene="stephen"] [data-part="front-wheel"]')).toHaveAttribute('data-detached', 'true');
+ await capture('16-stephen-wheel-away');
 
+ await page.clock.runFor(4820);
  await expect(page.getByRole('heading', {name: 'Race results'})).toBeVisible();
  await expect(page.getByRole('heading', {name: 'Stephen'})).toBeVisible();
- await expect(page.getByText('RUN COMPLETE', {exact: true})).toBeVisible();
+ await expect(page.locator('.finish-status')).toHaveText('DNF');
  await expect(page.locator('.finish-portrait img')).toHaveAttribute('src', portrait!);
  await capture('06-result');
- await page.getByRole('button', {name: 'Select another racer'}).click();
+ await page.getByRole('button', {name: 'Select another racer'}).click({force: true});
  await expect(stephen).toHaveAttribute('aria-pressed', 'true');
  await expect(stephen).toBeFocused();
  expect(errors).toEqual([]);
@@ -68,7 +78,15 @@ test('keyboard roster, preferences, cancellation and replay',async({page})=>{
  await expect(sound).toHaveAttribute('aria-checked','true');await sound.click();
  await page.getByRole('button',{name:'Confirm racer'}).click();await expect(screen(page,'intro')).toBeVisible();await page.keyboard.press('Escape');await expect(screen(page,'select')).toBeVisible();await page.waitForTimeout(3350);await expect(screen(page,'select')).toBeVisible();
  await page.getByRole('button',{name:'Stephen',exact:true}).click();
- await page.getByRole('button',{name:'Confirm racer'}).click();await expect(screen(page,'result')).toBeVisible({timeout:13000});await page.getByRole('button',{name:'Replay race'}).click();await expect(screen(page,'intro')).toBeVisible();await expect(page.locator('.broadcast-driver')).toContainText('Stephen');await page.getByRole('button',{name:'Return to racers'}).click();await expect(screen(page,'select')).toBeVisible();
+ await page.clock.install();
+ await page.getByRole('button',{name:'Confirm racer'}).click();
+ for (const delay of [3180, 3090, 1110, 11820]) await page.clock.fastForward(delay);
+ await expect(screen(page,'result')).toBeVisible();
+ await page.getByRole('button',{name:'Replay race'}).click();
+ await expect(screen(page,'intro')).toBeVisible();
+ await expect(page.locator('.broadcast-driver')).toContainText('Stephen');
+ await page.getByRole('button',{name:'Return to racers'}).click();
+ await expect(screen(page,'select')).toBeVisible();
  await page.reload();await expect(motion).toHaveAttribute('aria-checked','true');await expect(crt).toHaveAttribute('aria-checked','true');await expect(sound).toHaveAttribute('aria-checked','false');
 });
 test('all roster entries are selectable with pointer or touch',async({page},info)=>{

@@ -6,17 +6,16 @@ import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
 const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza',
-  'naomi', 'paul-g', 'jances', 'rachel-g', 'john', 'rachel-n']
+  'naomi', 'paul-g', 'jances', 'rachel-g', 'john', 'rachel-n', 'stephen']
   .map(id => sceneForRacer(id)!);
 
-test('the fifteen authored endings are keyed by stable roster IDs', () => {
+test('the sixteen authored endings are keyed by stable roster IDs', () => {
   assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id),
     ['chris', 'asaf', 'adey', 'ed', 'john', 'kaifa', 'naomi', 'paul-a', 'phil', 'rachel-b',
-      'rachel-g', 'rachel-n', 'jances', 'paul-g', 'millie-syaza']);
+      'rachel-g', 'rachel-n', 'jances', 'paul-g', 'millie-syaza', 'stephen']);
   assert.deepEqual(scenes.map(scene => scene.outcome.code),
     ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS',
-      '1ST PLACE', 'RACE SUSPENDED', 'DNS']);
-  assert.deepEqual(scenes.filter(scene => scene.startsBeforeCountdown).map(scene => scene.id), ['rachel-g']);
+      '1ST PLACE', 'RACE SUSPENDED', 'DNS', 'DNF']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -230,21 +229,47 @@ test('Jances dismisses the grid call and adds both velocity and displacement', (
   assert.equal(derived['motion-equation'].opacity, 1);
 });
 
-test('Rachel G’s record appears after the shockwave and before the podium and shrug', () => {
+test('Rachel G leaves the car, runs past the field and sets a lap record before the podium', () => {
   const scene = sceneForRacer('rachel-g')!;
-  const early = sampleScene(scene, 2510).layers;
-  const boom = sampleScene(scene, 3720).layers;
-  const record = sampleScene(scene, 6390).layers;
-  const podium = sampleScene(scene, 9670).layers;
-  const shrug = sampleScene(scene, 13760).layers;
-  assert.notEqual(early['grid-camera'].transform, sampleScene(scene, 0).layers['grid-camera'].transform);
-  assert.equal(early['lap-record'].opacity, 0);
-  assert.equal(boom.shockwave.opacity, 1);
+  const exit = sampleScene(scene, 990).layers;
+  const sprint = sampleScene(scene, 4830).layers;
+  const record = sampleScene(scene, 7660).layers;
+  const podium = sampleScene(scene, 9860).layers;
+  const shrug = sampleScene(scene, 12180).layers;
+  assert.equal(exit['open-door'].opacity, 1);
+  assert.equal(exit['lap-record'].opacity, 0);
+  assert.equal(exit['finish-line'].opacity, 0);
+  assert.ok(Number(sprint['pace-lines'].opacity) > .5);
+  assert.notEqual(sprint.runner.transform, exit.runner.transform);
+  assert.notEqual(sprint['leg-left'].transform, sampleScene(scene, 4970).layers['leg-left'].transform);
+  assert.equal(record['finish-line'].opacity, 1);
   assert.equal(record['lap-record'].opacity, 1);
   assert.equal(record.podium.display, 'none');
   assert.equal(podium.podium.display, 'inline');
   assert.equal(podium.trophy.opacity, 1);
   assert.notEqual(shrug['shrug-arm'].transform, podium['shrug-arm'].transform);
+  assert.equal(scene.outcome.code, '1ST PLACE');
+});
+
+test('the Rust Rocket loses its wing, bonnet and wheels and comes to a permanent stop', () => {
+  const scene = sceneForRacer('stephen')!;
+  const parts = ['wing', 'bonnet', 'front-wheel', 'rear-wheel'];
+  const detached = (time: number) => {
+    const {layers} = sampleScene(scene, time);
+    return parts.filter(part => layers[part]['data-detached'] === 'true');
+  };
+  assert.deepEqual(detached(2300), []);
+  assert.deepEqual(detached(3700), ['wing']);
+  assert.deepEqual(detached(5100), ['wing', 'bonnet']);
+  assert.deepEqual(detached(6500), ['wing', 'bonnet', 'front-wheel']);
+  assert.deepEqual(detached(7900), parts);
+  const lastMoving = sampleScene(scene, 7110).layers.rocket;
+  const stopped = sampleScene(scene, 9000).layers.rocket;
+  assert.equal(lastMoving['data-stopped'], 'false');
+  assert.equal(stopped['data-stopped'], 'true');
+  assert.notEqual(lastMoving.transform, stopped.transform);
+  assert.deepEqual(stopped, sampleScene(scene, scene.duration).layers.rocket);
+  assert.equal(scene.outcome.code, 'DNF');
 });
 
 test('John’s brightness advances through exposure adjustments to a visible orbital spot', () => {

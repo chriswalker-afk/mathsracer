@@ -5,7 +5,7 @@ import './championship.css';
 import {ROSTER,racerById,moveSelection} from './roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from './state.ts';
 import type {Event,GameState,Preferences} from './state.ts';
-import {championshipEntries,readEndings,writeEnding} from './championship.ts';
+import {championshipEntries,readEndings,requiredEndings,writeEnding} from './championship.ts';
 import {sample,ScenePlayer,timeline} from './timeline.ts';
 import type {Cue,Playback} from './timeline.ts';
 import {ArcadeAudio} from './audio.ts';
@@ -164,7 +164,7 @@ function resultScreen() {
  const ending = scene?.outcome;
  const result = ending ? `${outcomeBadge(ending.code)}<p class="finish-detail">${label(ending.detail)}</p>`
   : '<strong class="finish-status">RUN COMPLETE</strong>';
- const recap = scene?.recap ?? 'Stephen leaves the grid at the green light, charges into turn one and crosses the finish line at Bandar Circuit.';
+ const recap = scene?.recap ?? `${racer.name} takes the green light and crosses the finish line at Bandar Circuit.`;
  return `<section class="race-results">
   <div class="results-heading">
    <h1 id="screen-heading">RACE RESULTS</h1>
@@ -194,7 +194,8 @@ function resultScreen() {
 function standingsScreen() {
  const discovered = championshipEntries.filter(({racer}) => state.endings.includes(racer.id))
   .sort((a,b) => Number(b.outcome.code === '1ST PLACE') - Number(a.outcome.code === '1ST PLACE'));
- const remaining = championshipEntries.filter(({racer}) => !state.endings.includes(racer.id));
+ const remaining = requiredEndings.filter(({racer}) => !state.endings.includes(racer.id));
+ const collected = requiredEndings.length - remaining.length;
  const complete = remaining.length === 0;
  const rows = discovered.map(({racer,outcome}) => `<tr data-ending="${racer.id}">
   <td class="standing-rank">${outcome.code === '1ST PLACE' ? '1' : '—'}</td>
@@ -218,8 +219,8 @@ function standingsScreen() {
   <div class="championship-heading">
    <h1 id="screen-heading">Championship standings</h1>
    <div class="collection-progress">
-    <label for="ending-progress">${discovered.length} of ${championshipEntries.length} racer endings discovered</label>
-    <progress id="ending-progress" value="${discovered.length}" max="${championshipEntries.length}"></progress>
+    <label for="ending-progress">${collected} of ${requiredEndings.length} required endings discovered</label>
+    <progress id="ending-progress" value="${collected}" max="${requiredEndings.length}"></progress>
    </div>
   </div>
   <div class="standings-layout" data-complete="${complete}">
@@ -376,16 +377,8 @@ function startRacerScene(scene: RacerScene, session: number) {
 }
 
 function startPhase(phase: RacePhase, session: number) {
- const racerScene = sceneForRacer(state.racerId);
- const scene = phase === 'scene' ? racerScene : undefined;
- if (scene?.startsBeforeCountdown) {
-  startRacerScene(scene, session);
-  return;
- }
+ const scene = phase === 'scene' ? sceneForRacer(state.racerId) : undefined;
  const root = app.querySelector('.race-feed .circuit-art')!;
- if (phase === 'intro' && racerScene?.startsBeforeCountdown) {
-  root.querySelector('[data-layer="car-blue"]')?.setAttribute('visibility', 'hidden');
- }
  const commentary = app.querySelector('#race-commentary')!;
  const indicator = app.querySelector<HTMLElement>('.starting-signal');
  const signal = indicator?.querySelector('#race-signal');

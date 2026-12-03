@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { championshipComplete, championshipEntries, ENDING_KEY_PREFIX, readEndings, writeEnding } from '../../src/championship.ts';
+import { championshipComplete, championshipEntries, ENDING_KEY_PREFIX, readEndings, requiredEndings, writeEnding } from '../../src/championship.ts';
 import { ceremonyScene } from '../../src/scenes/ceremony.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 import { initialState, reduce } from '../../src/state.ts';
@@ -10,13 +10,15 @@ const preferences = {muted: true, reducedMotion: false, crt: false};
 const enterStandings = (endings: readonly string[] = []) => reduce(initialState(preferences, endings), {type: 'standings'});
 const elapsed = (state: GameState) => reduce(state, {type: 'elapsed', screen: state.screen, session: state.session});
 
-test('standings use the 15 authored outcomes and the established lap record', () => {
-  assert.equal(championshipEntries.length, 15);
+test('standings include Stephen’s bonus result and the established lap record', () => {
+  assert.equal(championshipEntries.length, 16);
+  assert.equal(requiredEndings.length, 15);
   const winners = championshipEntries.filter(({outcome}) => outcome.code === '1ST PLACE');
   assert.deepEqual(winners.map(({racer}) => racer.id), ['rachel-g']);
   assert.equal(winners[0].outcome.lapTime, '00:00.004');
   assert.equal(championshipEntries.filter(({racer}) => racer.id === 'millie-syaza').length, 1);
-  assert.ok(championshipEntries.every(({racer}) => racer.id !== 'stephen'));
+  assert.equal(championshipEntries.find(({racer}) => racer.id === 'stephen')?.outcome.code, 'DNF');
+  assert.ok(requiredEndings.every(({racer}) => racer.id !== 'stephen'));
 });
 
 test('only a completed authored run records an ending, once across replays', () => {
@@ -35,30 +37,31 @@ test('only a completed authored run records an ending, once across replays', () 
   assert.equal(replay.screen, 'result');
   assert.equal(replay.endings, result.endings);
   const stephen = reduce(select, {type: 'select', id: 'stephen'});
-  assert.deepEqual(elapsed(elapsed(elapsed(reduce(stephen, {type: 'confirm'})))).endings, []);
+  assert.deepEqual(elapsed(elapsed(elapsed(reduce(stephen, {type: 'confirm'})))).endings, ['stephen']);
 });
 
 test('independent keys retain completed endings and tolerate invalid records or denied storage', () => {
-  const entries = new Map([[ENDING_KEY_PREFIX + 'naomi', 'malformed'], [ENDING_KEY_PREFIX + 'stephen', '1']]);
+  const entries = new Map([[ENDING_KEY_PREFIX + 'naomi', 'malformed'], [ENDING_KEY_PREFIX + 'unknown', '1']]);
   const storage = {getItem: (key: string) => entries.get(key) ?? null, setItem: (key: string, value: string) => entries.set(key, value)};
   assert.deepEqual(readEndings(storage), []);
   assert.equal(writeEnding(storage, 'adey'), true);
   assert.equal(writeEnding(storage, 'john'), true);
   assert.equal(writeEnding(storage, 'adey'), true);
-  assert.equal(writeEnding(storage, 'stephen'), false);
+  assert.equal(writeEnding(storage, 'stephen'), true);
   assert.equal(writeEnding(storage, 'unknown'), false);
-  assert.deepEqual(readEndings(storage), ['adey', 'john']);
+  assert.deepEqual(readEndings(storage), ['adey', 'john', 'stephen']);
   assert.deepEqual(readEndings(undefined), []);
   assert.deepEqual(readEndings({getItem() {throw Error('denied');}}), []);
   assert.equal(writeEnding({setItem() {throw Error('denied');}}, 'kaifa'), false);
   assert.equal(writeEnding(storage, 'kaifa'), true);
-  assert.deepEqual(readEndings(storage), ['adey', 'john', 'kaifa']);
+  assert.deepEqual(readEndings(storage), ['adey', 'john', 'kaifa', 'stephen']);
 });
 
 test('only a complete authored collection unlocks the ceremony from the standings', () => {
-  const ids = championshipEntries.map(({racer}) => racer.id);
+  const ids = requiredEndings.map(({racer}) => racer.id);
   const incomplete = [...ids.slice(1), 'stephen', ids[1]];
   assert.equal(championshipComplete(incomplete), false);
+  assert.equal(championshipComplete([...ids, 'stephen']), true);
   const locked = enterStandings(incomplete);
   assert.equal(reduce(locked, {type: 'ceremony'}), locked);
   const title = initialState(preferences, ids);

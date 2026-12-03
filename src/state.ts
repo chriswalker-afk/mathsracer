@@ -1,5 +1,4 @@
 import { ROSTER } from './roster.ts';
-import { sceneForRacer } from './scenes/index.ts';
 import { championshipComplete, discoverEnding } from './championship.ts';
 export type Screen = 'title'|'opening'|'select'|'intro'|'countdown'|'scene'|'result'|'standings'|'ceremony';
 export interface Preferences { readonly muted: boolean; readonly reducedMotion: boolean; readonly crt: boolean }
@@ -22,8 +21,7 @@ export function reduce(state: GameState,event: Event): GameState {
     case 'confirm': return state.screen === 'select' ? {...state,screen:'intro',session:state.session+1} : state;
     case 'elapsed': {
       if (state.screen !== event.screen || state.session !== event.session) return state;
-      const beforeCountdown = state.screen === 'intro' && sceneForRacer(state.racerId)?.startsBeforeCountdown;
-      const next = beforeCountdown ? 'scene' : advance[state.screen];
+      const next = advance[state.screen];
       if (next === 'result') return {...state,screen:next,endings:discoverEnding(state.endings,state.racerId)};
       return next ? {...state,screen:next} : state;
     }

@@ -18,7 +18,6 @@ interface Story {
   punchAttribute?: string;
   caption: string;
   captures: readonly [string, string, string];
-  startsBeforeCountdown?: boolean;
   before?: readonly LayerCheck[];
   after: readonly LayerCheck[];
 }
@@ -118,13 +117,12 @@ const stories: readonly Story[] = [
     captures: ['51-jances-grid-call', '52-jances-equations', '53-jances-result'],
   },
   {
-    id: 'rachel-g', name: 'Rachel G', code: '1ST PLACE', detail: 'Race completed before countdown.',
-    startsBeforeCountdown: true,
-    actionAt: 6240, actionShot: '3', motion: 'timing-board', effect: 'lap-record',
-    punchAt: 13710, punch: 'trophy', punchShot: '5', caption: 'Just a shrug. The grid is still waiting.',
-    punchAttribute: 'opacity', before: [['lap-record', 'opacity', '0'], ['podium', 'display', 'none']],
-    after: [['grid-view', 'display', 'none'], ['podium', 'display', 'inline'], ['trophy', 'opacity', '1']],
-    captures: ['54-rachel-g-lap-record', '55-rachel-g-podium', '56-rachel-g-result'],
+    id: 'rachel-g', name: 'Rachel G', code: '1ST PLACE', detail: 'Won the race on foot.',
+    actionAt: 4830, actionShot: '2', motion: 'runner', effect: 'pace-lines',
+    punchAt: 10150, punch: 'trophy', punchShot: '4', caption: 'Rachel G wins on foot.',
+    punchAttribute: 'opacity', before: [['runner', 'opacity', '0'], ['finish-line', 'opacity', '0'], ['podium', 'display', 'none']],
+    after: [['footrace', 'display', 'none'], ['lap-record', 'opacity', '1'], ['podium', 'display', 'inline'], ['trophy', 'opacity', '1']],
+    captures: ['54-rachel-g-overtakes', '55-rachel-g-podium', '56-rachel-g-result'],
   },
   {
     id: 'john', name: 'John', code: 'RACE SUSPENDED', detail: 'Excessive orange luminosity.',
@@ -141,6 +139,15 @@ const stories: readonly Story[] = [
     punchAttribute: 'opacity', before: [['classroom', 'opacity', '0'], ['traffic-assessment', 'opacity', '0']],
     after: [['start-panel', 'opacity', '0'], ['traffic-assessment', 'data-signal', 'ready'], ['ready-lamp', 'opacity', '1'], ['answer', 'opacity', '1']],
     captures: ['60-rachel-n-classroom', '61-rachel-n-assessment', '62-rachel-n-result'],
+  },
+  {
+    id: 'stephen', name: 'Stephen', code: 'DNF', detail: 'Car fell apart on lap one.',
+    actionAt: 4780, actionShot: '3', motion: 'bonnet', effect: 'rust-flakes',
+    punchAt: 10120, punch: 'stephen', punchShot: '5', caption: 'The car is in pieces. Stephen is out.',
+    punchAttribute: 'opacity', before: [['wing', 'data-detached', 'false'], ['front-wheel', 'data-detached', 'false']],
+    after: [['wing', 'data-detached', 'true'], ['bonnet', 'data-detached', 'true'], ['front-wheel', 'data-detached', 'true'],
+      ['rear-wheel', 'data-detached', 'true'], ['rocket', 'data-stopped', 'true']],
+    captures: ['71-stephen-bonnet', '72-stephen-chassis-at-rest', '73-stephen-dnf'],
   },
 ];
 
@@ -178,16 +185,8 @@ for (const story of stories) {
     const portrait = await chosen.locator('img').getAttribute('src');
     await expect(page.getByText(story.detail)).toHaveCount(0);
     await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
-    if (story.startsBeforeCountdown) {
-      await page.clock.runFor(1500);
-      await expect(page.locator('.race-feed [data-layer="car-blue"]')).toHaveAttribute('visibility', 'hidden');
-      await expect(page.locator('[data-cutscene], #race-signal')).toHaveCount(0);
-      await page.clock.runFor(1660);
-      await expect(page.locator('#race-signal')).toHaveCount(0);
-    } else {
-      await launch(page);
-      await page.clock.runFor(1040);
-    }
+    await launch(page);
+    await page.clock.runFor(1040);
 
     const stage = page.locator(`[data-cutscene="${story.id}"]`);
     await expect(stage).toHaveAttribute('data-shot', '0');
@@ -332,29 +331,33 @@ test('the reduced-motion classroom holds the grid call and advances to the deriv
   await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
 });
 
-test('Rachel G wins before any start signal, and cancelling a replay clears the scene', async ({page}) => {
+test('Rachel G’s running frames hold with reduced motion, and cancelling a replay clears the scene', async ({page}, info) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await choose(page, 'Rachel G');
   await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
-  await page.clock.runFor(3160);
+  await launch(page);
+  await page.clock.runFor(1040);
   const stage = page.locator('[data-cutscene="rachel-g"]');
   await expect(stage).toHaveAttribute('data-shot', '0');
-  await expect(page.locator('#race-signal')).toHaveCount(0);
-  await page.clock.runFor(6380);
-  await expect(stage).toHaveAttribute('data-shot', '3');
-  const timing = stage.locator('[data-part="timing-board"]');
-  const pose = await timing.getAttribute('transform');
+  await checkLayers(stage, [['open-door', 'opacity', '1'], ['runner', 'opacity', '1']]);
+  await page.clock.runFor(4800);
+  await expect(stage).toHaveAttribute('data-shot', '2');
+  const stride = stage.locator('[data-part="leg-left"]');
+  const pose = await stride.getAttribute('transform');
   await page.clock.runFor(800);
-  await expect(timing).toHaveAttribute('transform', pose!);
-  await checkLayers(stage, [['lap-record', 'opacity', '1']]);
-  await page.clock.runFor(9270);
+  await expect(stride).toHaveAttribute('transform', pose!);
+  await page.clock.runFor(1800);
+  await expect(stage).toHaveAttribute('data-shot', '3');
+  await checkLayers(stage, [['finish-line', 'opacity', '1'], ['lap-record', 'opacity', '1']]);
+  await evidence(page, info.project.name, '74-rachel-g-on-foot-finish');
+  await page.clock.runFor(6500);
   await expect(page.locator('.finish-status')).toHaveText('1ST PLACE');
   await expect(page.getByRole('button', {name: 'Select another racer'})).toBeFocused();
 
   await page.getByRole('button', {name: 'Replay race'}).click({force: true});
-  await page.clock.runFor(3160);
+  await launch(page);
+  await page.clock.runFor(1040);
   await expect(stage).toHaveAttribute('data-shot', '0');
-  await expect(page.locator('#race-signal')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', {name: 'Rachel G', exact: true})).toBeFocused();
   await page.clock.runFor(17000);

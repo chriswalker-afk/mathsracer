@@ -12,10 +12,12 @@ test('roving selection covers all rows, wrap and edges',()=>{assert.equal(moveSe
 test('legal full cycle and replay preserve selected ID',()=>{let s=enterSelection();s=reduce(s,{type:'select',id:'stephen'});s=reduce(s,{type:'confirm'});for(const screen of ['intro','countdown','scene'] as const)s=reduce(s,{type:'elapsed',screen,session:s.session});assert.equal(s.screen,'result');const replay=reduce(s,{type:'replay'});assert.equal(replay.screen,'intro');assert.equal(replay.racerId,'stephen');assert.equal(replay.session,s.session+1);});
 test('invalid events do not mutate state',()=>{const title=initialState(prefs);assert.equal(reduce(title,{type:'confirm'}),title);assert.equal(reduce(title,{type:'replay'}),title);assert.equal(reduce(title,{type:'select',id:'ed'}),title);const select=enterSelection();assert.equal(reduce(select,{type:'select',id:'bogus'}),select);});
 test('stale elapsed callbacks ignored after cancellation or wrong phase',()=>{const intro=entered();assert.equal(reduce(intro,{type:'elapsed',screen:'scene',session:intro.session}),intro);const back=reduce(intro,{type:'back'});const next=reduce(back,{type:'confirm'});assert.equal(reduce(next,{type:'elapsed',screen:'intro',session:intro.session}),next);});
-test('only the early winner goes from the intro directly to the authored scene', () => {
+test('Rachel G takes the countdown and replay starts a new race session', () => {
  const selected = reduce(enterSelection(), {type:'select', id:'rachel-g'});
  const intro = reduce(selected, {type:'confirm'});
- const scene = reduce(intro, {type:'elapsed', screen:'intro', session:intro.session});
+ const countdown = reduce(intro, {type:'elapsed', screen:'intro', session:intro.session});
+ assert.equal(countdown.screen, 'countdown');
+ const scene = reduce(countdown, {type:'elapsed', screen:'countdown', session:countdown.session});
  assert.equal(scene.screen, 'scene');
  assert.equal(reduce(scene, {type:'elapsed', screen:'countdown', session:scene.session}), scene);
  const result = reduce(scene, {type:'elapsed', screen:'scene', session:scene.session});
@@ -23,8 +25,6 @@ test('only the early winner goes from the intro directly to the authored scene',
  const replay = reduce(result, {type:'replay'});
  assert.equal(replay.racerId, 'rachel-g');
  assert.equal(reduce(replay, {type:'elapsed', screen:'intro', session:scene.session}), replay);
- const john = reduce(reduce(enterSelection(), {type:'select', id:'john'}), {type:'confirm'});
- assert.equal(reduce(john, {type:'elapsed', screen:'intro', session:john.session}).screen, 'countdown');
 });
 test('preferences are independent of cinematic state',()=>{const s=entered();const next=reduce(s,{type:'preference',key:'muted',value:false});assert.equal(next.session,s.session);assert.equal(next.screen,s.screen);assert.equal(next.preferences.muted,false);assert.equal(s.preferences.muted,true);});
 test('read defaults and OS reduced motion',()=>{assert.deepEqual(readPreferences(undefined,true),{...prefs,reducedMotion:true});});

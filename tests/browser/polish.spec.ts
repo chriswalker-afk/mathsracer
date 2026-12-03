@@ -11,13 +11,11 @@ async function openRoster(page: Page) {
   await button(page, 'Skip intro').click({force: true});
 }
 
-async function startRace(page: Page, id: string, early = false) {
+async function startRace(page: Page, id: string) {
   await button(page, 'Confirm racer').click({force: true});
   await page.clock.fastForward(3180);
-  if (!early) {
-    await page.clock.fastForward(3090);
-    await page.clock.fastForward(1110);
-  }
+  await page.clock.fastForward(3090);
+  await page.clock.fastForward(1110);
   await expect(page.locator(`[data-cutscene="${id}"]`)).toBeVisible();
 }
 
@@ -98,7 +96,7 @@ test('the score opts in, cuts on the reveal, and plays distinct failure and vict
 
   await button(page, 'Select another racer').click({force: true});
   await button(page, 'Rachel G').click({force: true});
-  await startRace(page, 'rachel-g', true);
+  await startRace(page, 'rachel-g');
   const beforeVictory = (await notes()).length;
   await page.clock.fastForward(15520);
   await expect(page.locator('.finish-status')).toHaveText('1ST PLACE');
