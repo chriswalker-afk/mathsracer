@@ -2,7 +2,7 @@ import {sample,sampleTrack} from './timeline.ts';
 import type {Clock,Cue,Track} from './timeline.ts';
 export const ATTRACT_DURATION=7200;
 export const HIGHLIGHTS=['BANDAR CIRCUIT','3-LAP GRAND PRIX','16 RACER ENTRIES'] as const;
-export interface CircuitFrame {cloud:number;hill:number;camera:number;zoom:number;red:number;blue:number;gold:number;crowd:number;flag:number;wheel:number;speed:number;shot:number}
+export interface CircuitFrame {cloud:number;hill:number;camera:number;zoom:number;red:number;blue:number;gold:number;crowd:number;flag:number;wheel:number;speed:number;shot:number;suspension?:number}
 export interface AttractFrame extends CircuitFrame {highlight:string;index:number}
 const wrap=(v:number,n:number)=>((v%n)+n)%n;
 const valid=(t:number)=>Number.isFinite(t)?Math.max(t,0):0;
@@ -38,7 +38,7 @@ export function paintCircuit(root:Element,f:CircuitFrame){
  const xy=(name:string,x:number,y:number)=>set(name,'translate('+x+' '+y+')');
  xy('clouds',f.cloud,0);xy('hills',f.hill,0);set('world','translate('+f.camera+' '+Math.round((1-f.zoom)*216)+') scale('+f.zoom+')');
  xy('crowd',0,-f.crowd);xy('flags',0,f.flag);
- xy('car-red',f.red,158);xy('car-blue',f.blue,170);xy('car-gold',f.gold,151);
+ xy('car-red',f.red,158);xy('car-blue',f.blue,170+(f.suspension??0));xy('car-gold',f.gold,151);
  root.querySelectorAll('[data-wheel]').forEach(el=>el.setAttribute('transform','rotate('+f.wheel*90+')'));
  const speed=root.querySelector('[data-layer="speed"]');speed?.setAttribute('opacity',f.speed?'.32':'0');speed?.setAttribute('transform','translate('+(-f.wheel*6)+' 0)');
  root.setAttribute('data-shot',String(f.shot));

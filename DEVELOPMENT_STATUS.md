@@ -1,5 +1,9 @@
 # Development status
 
+## PR03 — Shared race broadcast and results
+
+The confirmed racer takes the grid at Bandar Circuit. The broadcast includes their portrait and car colours, timed commentator captions, start lights, opt-in synthesized audio and a results card. See the [PR03 scope and acceptance criteria](docs/PR03.md).
+
 ## PR02 — Racer portraits and animated selection
 
 The selection screen has 16 independent portraits, a responsive 4 × 4 roster, a featured profile with fictional stats, and a Bandar Circuit preview. The portrait motion follows the game's motion preference. See the [PR02 scope](docs/PR02.md) and the [implementation and acceptance record](https://github.com/chriswalker-afk/mathsracer/pull/3).
@@ -27,4 +31,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-Plan PR03 from the accepted PR02 baseline. It covers the shared race introduction after racer selection, countdown, commentary and results.
+PR04 introduces the individual animated scenes for Adey, Asaf and Phil.

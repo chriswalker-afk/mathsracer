@@ -5,7 +5,7 @@ const portraits = (await readdir(portraitDirectory)).filter(file => file.endsWit
 if (portraits.length !== 16) throw Error(`Expected 16 individual racer portraits, found ${portraits.length}`);
 const paths=[
  'docs/concept-art/racer-select-approved.png', 'src/arcade-art.ts', 'src/attract.ts',
- 'src/timeline.ts', 'src/audio.ts', 'src/art.ts',
+ 'src/timeline.ts', 'src/audio.ts', 'src/race.ts',
  ...portraits.map(file => `${portraitDirectory}/${file}`),
 ];
 const records=[];for(const path of paths){const bytes=await readFile(path);records.push({path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}

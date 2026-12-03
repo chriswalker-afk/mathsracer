@@ -1,6 +1,14 @@
 import type { Screen } from './state.ts';
 export type Phase = Extract<Screen,'opening'|'intro'|'countdown'|'scene'>;
-export type Cue = { readonly at: number; readonly tone: number; readonly duration: number; readonly wave?:OscillatorType; readonly gain?:number };
+export interface Cue {
+ readonly at: number;
+ readonly tone: number;
+ readonly duration: number;
+ readonly wave?: OscillatorType;
+ readonly gain?: number;
+ readonly sweepTo?: number;
+ readonly noise?: boolean;
+}
 export interface Beat { readonly at:number; readonly label:string }
 export interface Keyframe {readonly at:number;readonly value:number;readonly interpolation?:'linear'|'hold'}
 export type Track = {readonly kind:'keys';readonly keys:readonly Keyframe[]} | {readonly kind:'cycle';readonly period:number;readonly frames:number};
@@ -11,9 +19,53 @@ const cycle=(period:number,frames:number):Track=>({kind:'cycle',period,frames});
 const motion={suspension:cycle(140,2),wheelFrame:cycle(90,4),flagFrame:cycle(180,2)};
 const timelines:Record<Phase,Timeline> = {
  opening:{duration:3800,beats:[{at:0,label:'WELCOME TO BANDAR CIRCUIT'},{at:1250,label:'THE GRANDSTANDS ARE READY'},{at:2500,label:'DRIVERS, TAKE YOUR PLACES'}],cues:[{at:0,tone:261.63,duration:.23,wave:'triangle',gain:.045},{at:220,tone:392,duration:.18},{at:440,tone:523.25,duration:.22},{at:1250,tone:329.63,duration:.2,wave:'triangle'},{at:1450,tone:440,duration:.2},{at:1650,tone:659.25,duration:.2},{at:2500,tone:392,duration:.25,wave:'triangle'},{at:2750,tone:523.25,duration:.22},{at:3000,tone:783.99,duration:.4,wave:'triangle'}],tracks:{...motion,camera:keys({at:0,value:0},{at:1249,value:0,interpolation:'hold'},{at:1250,value:-12},{at:2499,value:-36,interpolation:'hold'},{at:2500,value:-7},{at:3800,value:-7}),carX:keys({at:0,value:26},{at:1250,value:105},{at:2500,value:179},{at:3800,value:42})}},
- intro:{duration:2600,beats:[{at:0,label:'Bandar Circuit'},{at:1300,label:'Ready for the grid'}],cues:[{at:0,tone:196,duration:0.13},{at:1300,tone:294,duration:0.12}],tracks:{...motion,camera:keys({at:0,value:-32},{at:1800,value:0}),carX:keys({at:0,value:34},{at:1500,value:124})}},
- countdown:{duration:3000,beats:[{at:0,label:'3'},{at:1000,label:'2'},{at:2000,label:'1'}],cues:[{at:0,tone:330,duration:0.16},{at:1000,tone:330,duration:0.16},{at:2000,tone:440,duration:0.16}],tracks:{...motion,camera:keys({at:0,value:0}),carX:keys({at:0,value:124})}},
- scene:{duration:4000,beats:[{at:0,label:'Camera rehearsal'},{at:1200,label:'Trackside pass'},{at:3000,label:'Rehearsal complete'}],cues:[{at:0,tone:660,duration:0.17},{at:3000,tone:520,duration:0.16}],tracks:{...motion,camera:keys({at:0,value:0},{at:900,value:-12,interpolation:'hold'},{at:1200,value:-28},{at:2600,value:-48}),carX:keys({at:0,value:124},{at:2600,value:210})}},
+ intro: {
+  duration: 3100,
+  beats: [
+   {at: 0, label: 'Welcome to the grid at Bandar Circuit!'},
+   {at: 1550, label: 'Engines up. Watch the lights!'},
+  ],
+  cues: [
+   {at: 0, tone: 1250, duration: 1.45, noise: true, gain: .045},
+   {at: 430, tone: 82, sweepTo: 124, duration: .82, wave: 'sawtooth', gain: .029},
+   {at: 1550, tone: 92, sweepTo: 168, duration: 1.18, wave: 'sawtooth', gain: .035},
+  ],
+  tracks: {
+   ...motion,
+   camera: keys({at: 0, value: -6}, {at: 1549, value: -20, interpolation: 'hold'}, {at: 1550, value: -10}),
+   carX: keys({at: 0, value: 121}, {at: 1550, value: 141}),
+  },
+ },
+ countdown: {
+  duration: 3000,
+  beats: [{at: 0, label: '3'}, {at: 1000, label: '2'}, {at: 2000, label: '1'}],
+  cues: [
+   {at: 0, tone: 392, duration: .19, wave: 'square'},
+   {at: 1000, tone: 392, duration: .19, wave: 'square'},
+   {at: 2000, tone: 392, duration: .19, wave: 'square'},
+  ],
+  tracks: {...motion, camera: keys({at: 0, value: -10}), carX: keys({at: 0, value: 141})},
+ },
+ scene: {
+  duration: 4200,
+  beats: [
+   {at: 0, label: 'And we’re underway!'},
+   {at: 1200, label: 'The field charges into turn one!'},
+   {at: 3000, label: 'Across the line at Bandar Circuit!'},
+  ],
+  cues: [
+   {at: 0, tone: 783.99, duration: .3, wave: 'square', gain: .035},
+   {at: 0, tone: 96, sweepTo: 214, duration: 1.1, wave: 'sawtooth', gain: .031},
+   {at: 3000, tone: 523.25, duration: .2, wave: 'triangle'},
+   {at: 3200, tone: 659.25, duration: .2, wave: 'triangle'},
+   {at: 3400, tone: 783.99, duration: .4, wave: 'triangle', gain: .038},
+  ],
+  tracks: {
+   ...motion,
+   camera: keys({at: 0, value: -10}, {at: 900, value: -12, interpolation: 'hold'}, {at: 1200, value: -28}, {at: 2600, value: -48}),
+   carX: keys({at: 0, value: 141}, {at: 1200, value: 177}, {at: 3000, value: 245}, {at: 4200, value: 253}),
+  },
+ },
 };
 export function timeline(phase:Phase): Timeline {return timelines[phase];}
 const clamp = (v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v));

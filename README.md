@@ -14,7 +14,7 @@ The exact approved PNG was uploaded to the repository root and has been relocate
 
 [PR #1](https://github.com/chriswalker-afk/mathsracer/pull/1) merged at `7bdda2b437340e5b7baf50c5fc2c8f8bb1767d02`. Independent merged-tree verification confirmed exact equality with accepted head `f70667ed5c4ee355b56258b3afc2f7ed282ff808`. [Acceptance checkpoint](https://github.com/chriswalker-afk/mathsracer/pull/1#issuecomment-7369205170) records 17 unit tests, 20 browser journeys, 35 individually inspected and checksum-verified original screenshots, successful production build, original artwork checksum and zero reported npm vulnerabilities.
 
-The rehearsal uses original neutral track and vehicle art.
+PR00 introduced a rehearsal with original neutral track and vehicle art.
 
 ## PR01 — Retro arcade visual identity, title screen and opening cinematic
 
@@ -23,6 +23,10 @@ An animated title screen and three-shot opening at Bandar Circuit lead into race
 ## PR02 — Racer portraits and animated selection
 
 The 4 × 4 roster uses 16 individual, transparent portraits. Selecting a racer animates their card and updates the larger profile beside the roster on desktop. See the [PR02 scope and acceptance criteria](docs/PR02.md).
+
+## PR03 — Shared race broadcast and results
+
+Confirming a racer starts a grid introduction at Bandar Circuit, a 3–2–1 countdown and an animated race sequence with timed commentator captions. The result card shows the chosen racer and provides replay and return controls. See the [PR03 scope and acceptance criteria](docs/PR03.md).
 
 ## Local development
 
@@ -39,6 +43,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR03
+## Next step — PR04
 
-Plan the shared post-selection race introduction, countdown, commentary and results from the accepted PR02 baseline.
+Build the first individual animated scenes for Adey, Asaf and Phil.
