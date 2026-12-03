@@ -1,0 +1,22 @@
+name: Temporary dependency resolution
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve compatible current stable packages
+        run: |
+          node -e "console.log('NODE_PIN '+process.versions.node)"
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts vite@latest @playwright/test@latest typescript@5
+          node -e "for(const f of ['package.json','package-lock.json']){const a=require('fs').readFileSync(f).toString('base64').match(/.{1,3000}/g);a.forEach((s,i)=>console.log('DEPENDENCY64 '+f+' '+i+'/'+a.length+' '+s))}"
+          npm audit --json > audit.json || true
+          node -e "const a=require('./audit.json');console.log('AUDIT_SUMMARY '+JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities}))"
