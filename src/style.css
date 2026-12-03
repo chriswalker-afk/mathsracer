@@ -103,10 +103,10 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
 .arcade-copy .primary:hover{background:#f04e33;color:#fff}
 .opening-screen{display:grid;gap:12px}
 .broadcast-heading {
- padding: 4px 8px;
+ padding-inline: 8px;
  border-inline-start: 3px solid var(--line);
- border-block-end: 1px solid #5379bb;
  background: linear-gradient(90deg, #1b3371, #111b42);
+ box-shadow: inset 0 -1px #5379bb;
 }
 .opening-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .opening-heading h1{font-size:clamp(16px,2.1vw,27px)}
@@ -124,6 +124,7 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
   justify-content: flex-start;
   padding-block-start: clamp(10px, 4dvh, 34px);
  }
+ .broadcast-heading{padding-block:4px}
  .arcade-title{grid-template-columns:1fr;gap:16px;align-content:center}
  .arcade-copy{grid-row:1;gap:8px}.brand-mark{max-height:115px}
  .arcade-kicker,.arcade-hint{font-size:11px}
