@@ -10,12 +10,27 @@ The final 16-entry, 4-by-4 concept is approved, including Stephen Prince (The Ru
 
 The exact approved PNG was uploaded to the repository root and has been relocated without alteration to [`docs/concept-art/racer-select-approved.png`](docs/concept-art/racer-select-approved.png) in PR00. The original Git blob and SHA-256 are tracked by the asset manifest and CI. Its [asset manifest](docs/concept-art/README.md) records original dimensions, bytes, provenance and SHA-256. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
 
-## Next step — PR00: Project foundation
+## PR00 — Project foundation (accepted and merged)
 
-- Establish TypeScript/Vite, reproducible npm scripts, GitHub Actions, and responsive pixel-art presentation.
-- Create a state machine for title, racer selection, introduction, countdown, animated scene, result and return.
-- Support 16 stable selectable entries (17 people, including the two-person entry), independent deterministic animation timelines, layered sprite and prop motion, camera cuts, sound cues, replay and reset.
-- Establish asset provenance, keyboard/touch controls, reduced-motion handling, audio mute and browser QA at 1440×900, 1280×720, 1024×768, 844×390 and 390×844.
-- Create persistent DEVELOPMENT_STATUS.md and acceptance documentation. Implement foundation and neutral test fixtures only. Plan PR01 (title screen and opening cinematic) after acceptance.
+[PR #1](https://github.com/chriswalker-afk/mathsracer/pull/1) merged at `7bdda2b437340e5b7baf50c5fc2c8f8bb1767d02`. Independent merged-tree verification confirmed exact equality with accepted head `f70667ed5c4ee355b56258b3afc2f7ed282ff808`. [Acceptance checkpoint](https://github.com/chriswalker-afk/mathsracer/pull/1#issuecomment-7369205170) records 17 unit tests, 20 browser journeys, 35 individually inspected and checksum-verified original screenshots, successful production build, original artwork checksum and zero reported npm vulnerabilities.
 
-Character jokes are fictional and affectionate, and should not appear in player-facing menus or marketing before the cutscenes.
+The current game uses deliberately neutral original placeholder helmets and scenery. No final character portraits, comedy scenes or public deployment are included.
+
+## Local development
+
+Use Node 22.23.5 (see .nvmrc), then:
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
+
+## Next step — PR01
+
+[Retro arcade visual identity, title screen and opening cinematic](docs/PR01.md) is planned only. Start from current verified main; preserve all inherited acceptance gates. Do not implement racer-specific comedy, portraits or deployment in PR01.

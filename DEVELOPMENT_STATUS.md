@@ -1,9 +1,22 @@
-# Development status
+# Development status — PR00 accepted
 
-Current work: PR00 — project foundation, branch `pr00-project-foundation`, based on main `ab800c1b9bfef27c2e0e5a6f6b16a0efa93611c9`.
+## Last accepted implementation
 
-Implemented on this branch: explicit screen state machine, neutral 16-entry roster, deterministic time-sampled cinematic engine and cue scheduling, original neutral procedural artwork, responsive layout, keyboard/pointer/touch controls, preference persistence and audio cleanup, unit and browser test suites, CI and original-PNG evidence manifest.
+- Repository: chriswalker-afk/mathsracer
+- PR00: [PR #1](https://github.com/chriswalker-afk/mathsracer/pull/1), merged.
+- Accepted head: `f70667ed5c4ee355b56258b3afc2f7ed282ff808`
+- Merged implementation commit: `7bdda2b437340e5b7baf50c5fc2c8f8bb1767d02`
+- Accepted and merged tree: `9e2fe1c83765e3c09a41ef8142c3084787343c39` (independently confirmed identical).
+- [Final acceptance checkpoint 7369205170](https://github.com/chriswalker-afk/mathsracer/pull/1#issuecomment-7369205170)
+- [Exact-head Scaffold CI 47045372771](https://github.com/chriswalker-afk/mathsracer/actions/runs/47045372771) successful.
+- This handover commit changes documentation only; application, dependencies, tests, artwork and workflow are byte-identical to the accepted merged tree.
 
-**Not yet accepted or merged.** Main advanced to `00347e60436d963dd82e7c4b5b083d75afed9d27` with the original PNG at repository root. Verified the uploaded blob SHA-1 and 2,668,242-byte size against the local original, whose SHA-256 matches the manifest. Incorporated main and relocated the identical blob to `docs/concept-art/racer-select-approved.png`. Require CI SHA-256 verification at the new exact head. Dependency lockfile committed. Initial CI passed 16 unit tests and build; Ubuntu 26.04 was incompatible with the original Playwright pin, corrected to Ubuntu 24.04. Refreshed direct dependency pins and Node 22.23.5 from runner resolution with zero reported npm advisories; exact-head rerun required. Generalised timeline tracks with explicit camera cut/hold and added browser storage/focus checks. At 27bba1c, 17 unit tests/build/audit passed; actual compact screenshots exposed caption occlusion and uneven letterboxing. Corrected scene viewport and caption placement; added mid-scene movement evidence and no-overlap checks. Require current-head seven captures per viewport and acceptance before merge. Check exact-head CI, inspect original screenshot pixels across all five viewports, resolve defects, record results and only then merge. PR01 not implemented.
+## Acceptance summary
 
-Read `docs/PR00.md`, `docs/ACCEPTANCE.md`, `docs/ASSETS.md`, `docs/concept-art/README.md`, and the PR conversation checkpoint for the latest state.
+17/17 unit tests; 20/20 browser journeys; 35/35 original PNGs retrieved, inspected and independently SHA-256/dimension verified (7 per viewport: 1440×900, 1280×720, 1024×768, 844×390, 390×844). Typecheck, Vite build and npm audit (zero vulnerabilities) passed. Artwork at docs/concept-art/racer-select-approved.png is the exact approved original, 2,668,242 bytes, SHA-256 08b92ec9b44c5edfda8a6e877aae0fac68a1e29e42f822583d8e98be0ce97265. Root upload was relocated without re-encoding.
+
+Earlier runner incompatibility, dependency audit advisories, missing PNG and visual caption/letterbox defects were corrected and rerun. Neutral fixtures only; no final portraits, individual comedy scenes or public deployment.
+
+## Next work
+
+PR01 — Retro arcade visual identity, title screen and opening cinematic. **Planned, not implemented.** Read docs/PR01.md, docs/PR00.md, docs/ACCEPTANCE.md, docs/ASSETS.md, docs/concept-art/README.md and the final PR00 checkpoint. Start from current verified main. Preserve all inherited gates, and inspect actual original-resolution new visual evidence before merging. Plan PR02 only after PR01 passes.
