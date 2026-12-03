@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 74 captures at each viewport. Verify dimensions and checksums and inspect the original images, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain every capture required by `scripts/evidence.mjs` at each viewport. Verify dimensions and checksums and inspect the original images, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -76,3 +76,8 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Run 57 unit tests and 195 browser journeys. Review the 370 original captures at the exact PR head, from the title and opening through all racer scenes, results, standings and awards.
 - Verify that the portrait captions have their own full-width rows and the completed standings show at least six results at 390×844. Verify that the 14-ending standings fit with both panels visible. Check the compact landscape feed, commentary and controls together at 844×390.
 - Release the verified merged build at the [production URL](https://grandprix.mrwalkermaths.com/). Verify the title, browser icon, script, styles and game entry point in a signed-out session.
+
+## Scene character sprites
+
+- Verify the 24 × 24 scene sprites load for each character and the commentary and results reuse their selection portraits. Inspect the runners, cockpit seats, gardener, classroom, café, postcard and both podium shots for scale and layering at all five sizes.
+- Review 375 original captures at the exact PR head, including Naomi's postcard. Check the moving and held reduced-motion poses of the updated scenes.

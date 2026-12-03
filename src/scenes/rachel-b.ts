@@ -1,6 +1,6 @@
 import { palm, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { ease, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 function serviceBay(): string {
@@ -31,7 +31,10 @@ function serviceBay(): string {
 const colour = racerById('rachel-b').color;
 const waitingCar = '<defs><clipPath id="rachel-window">' + path('M77 152L94 134H124L143 152Z', '#fff') + '</clipPath></defs>' +
   place(raceCar(colour, '#96d6ff', '#274b8e', '02'), 'translate(14 113) scale(2.07)') +
-  '<g clip-path="url(#rachel-window)">' + portraitSprite('rachel-b', 99, 131, 26, 26) + '</g>';
+  '<g clip-path="url(#rachel-window)">' +
+  path('M94 152V147L102 141H112L118 147H125V152Z', '#315696') +
+  sceneHead('rachel-b', 98, 133, 20) +
+  path('M118 147H127V150H121V153H118ZM119 134L129 151H126L116 134Z', '#a7cbd16b') + '</g>';
 
 function mechanic(): string {
   return path('M-21 1H22V5H-21Z', '#26344f') +

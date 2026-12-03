@@ -21,9 +21,13 @@ export function ease(time: number, from: number, to: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export function portraitSprite(id: string, x: number, y: number, width: number, height: number): string {
-  const face = new URL(`../portraits/${id}.png`, import.meta.url).href;
-  return `<image href="${face}" x="${x}" y="${y}" width="${width}" height="${height}" style="image-rendering:pixelated"/>`;
+type SceneHead = 'asaf' | 'chris' | 'chris-side' | 'jances' | 'kaifa' | 'millie' | 'millie-side' |
+  'naomi' | 'paul-a' | 'paul-g' | 'phil' | 'rachel-b' | 'rachel-g' | 'rachel-g-side' |
+  'rachel-n' | 'stephen-side' | 'syaza' | 'syaza-side';
+
+export function sceneHead(id: SceneHead, x: number, y: number, size: number): string {
+  const url = new URL(`./sprites/${id}.png`, import.meta.url).href;
+  return `<image data-sprite="${id}" href="${url}" x="${x}" y="${y}" width="${size}" height="${size}" style="image-rendering:pixelated"/>`;
 }
 
 export function pixelText(text: string, x: number, y: number, size: number, fill: string): string {
@@ -38,14 +42,23 @@ export function laneDashes(): string {
   return Array.from({length: 16}, (_, i) => rect(i * 28 - 4, 175, 17, 2, '#b5b8c6')).join('');
 }
 
-export function driver(id: string, colour: string): string {
-  const leg = path('M-4 0H3V11H5V16H-6V13H-4Z', '#142037') + rect(-5, 13, 10, 2, '#c3d3db');
-  return path('M-16 -1H13L17 2V5H-17V2Z', '#131933') +
-    place(part('leg-left', leg), 'translate(-5 -15)') +
-    place(part('leg-right', leg), 'translate(6 -15)') +
-    path('M-12 -34H11L13 -17L9 -12H-9L-13 -17Z', '#151b36') +
-    path('M-10 -32H9L10 -17H-10Z', colour) + rect(-1, -29, 2, 11, '#f5f2df') +
-    place(part('driver-arm', path('M-2 -2H4L6 8L3 13H-1V8L1 6Z', colour) + rect(0, 10, 4, 4, '#ffba80')),
-      'translate(10 -29)') +
-    portraitSprite(id, -17, -52, 34, 33);
+export function driver(id: SceneHead, colour: string,
+  {facing, running}: {facing?: 'left'; running?: boolean} = {}): string {
+  const leg = path('M-4-1H4L3 9H4V12H7V16H-5V12H-4Z', '#19263e') +
+    rect(-1, 1, 2, 9, '#415675') + rect(-4, 14, 10, 2, '#bdc9ce');
+  const arm = path('M-4-4H3L6 4L4 7L7 10L4 14H0L-2 9L0 6L-3 3Z', '#23243d') +
+    path('M-2-2H2L4 4 2 7 4 9 1 11-1 8 1 5-1 2Z', colour) + rect(1, 10, 4, 3, '#e1a07b');
+  const body =
+    place(part('leg-left', leg), 'translate(-5 -16)') +
+    place(part('leg-right', leg), 'translate(5 -16)') +
+    place(running ? part('driver-far-arm', arm) : arm, 'translate(-9 -30) scale(-1 1)') +
+    path('M-12-30L-7-35H7L12-30 13-20 9-13H-9L-13-18Z', '#25233d') +
+    path('M-10-29L-6-33H6L10-29 11-20 8-16H-7L-11-19Z', colour) +
+    path('M-11-25H-7V-20H-3V-17H-8L-11-20ZM-9-15H8V-13H-9Z', '#242940') +
+    path('M-7-30H-4V-27H-7ZM6-30H9V-27H6ZM0-31H2V-21H0Z', '#f5dfc5') +
+    sceneHead(id, -13, -56, 26) +
+    place(part('driver-arm', arm), 'translate(10 -29)');
+  const shadow = path('M-16-1H13L17 2V4H-17V2Z', '#171c32');
+  const pose = facing === 'left' ? place(body, 'scale(-1 1)') : body;
+  return running ? part('driver-shadow', shadow) + part('driver-pose', pose) : shadow + pose;
 }

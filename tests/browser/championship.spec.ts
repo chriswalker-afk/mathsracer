@@ -134,7 +134,7 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   await expect(winner).toHaveAttribute('opacity', '0');
   await page.clock.fastForward(3480);
   await expect(winner).toHaveAttribute('opacity', '1');
-  await expect(stage.locator('image')).toHaveCount(1);
+  await expect(stage.locator('image')).toHaveAttribute('data-sprite', 'rachel-g');
   await expect(caption).toHaveText('Please welcome your champion.');
   await evidence(page, info.project.name, '66-awards-podium');
   const podiumTop = await stage.evaluate(art => art.getBoundingClientRect().top);

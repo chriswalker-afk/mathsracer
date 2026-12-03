@@ -60,3 +60,8 @@
 ## PR11 browser icon
 
 - `public/favicon.png` is an original 32 × 32 pixel rendering of the cabinet's checkerboard motif. The CI asset manifest records its SHA-256 and size.
+
+## Scene character sprites
+
+- `src/scenes/sprites/` contains 18 original 24 × 24 transparent PNGs, drawn at the circuit artwork's pixel scale. Hair, glasses, headscarves and suit colours follow the approved portraits. Side views face the direction of travel for the footrace, exit from the car and pit-lane walk.
+- The cutscenes attach sprite heads to pose-specific limbs, clothes and props. The cockpit and café layers place drivers behind their windows and cups. The podium shares its winner pose with the awards scene. The CI asset manifest records the sprite files alongside the existing selection portraits.

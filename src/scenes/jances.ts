@@ -1,6 +1,6 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { ease, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 const colour = racerById('jances').color;
@@ -60,7 +60,7 @@ function lecturer(): string {
     path('M60 121H92L104 130 113 172H50L51 139Z', colour) +
     path('M59 125L80 135 87 128 96 130 84 141 80 172H73L75 140Z', '#ead7c4') +
     path('M59 145L72 156 64 162 49 153Z', '#72558e') +
-    portraitSprite('jances', 49, 69, 69, 65) +
+    part('lecturer-head', sceneHead('jances', 58, 78, 48)) +
     place(part('gesture', hand), 'translate(101 128)') +
     path('M22 161H113L129 171V179H118V198H108V180H39V200H28V179H19V170Z', '#704f60') +
     path('M23 168L32 163H112L123 170H23Z', '#dda97b') +
@@ -122,6 +122,7 @@ export const jancesScene: RacerScene = {
       'call-three': {opacity: time < 5330 ? 1 : 0},
       'call-two': {opacity: time >= 5330 && time < 6210 ? 1 : 0},
       'call-one': {opacity: time >= 6210 ? 1 : 0},
+      'lecturer-head': {transform: `rotate(${Math.round(-5 * chalking + 7 * waveOff)} 82 123)`},
       gesture: {transform: `rotate(${Math.round(-32 - 16 * explain + 94 * waveOff - 43 * finalPose)})`},
       'desk-signal': {opacity: alert},
     };

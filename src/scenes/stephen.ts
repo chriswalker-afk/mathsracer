@@ -98,7 +98,7 @@ export const stephenScene: RacerScene = {
     part('front-wheel', tyre) + part('rear-wheel', tyre) +
     part('scrape', path('M0 11H10V8H16V10H29V13H16V15H1ZM16 5H22V7H16Z', '#ffb46a') + rect(9, 1, 4, 3, '#f0c798')) +
     part('steam', path('M0 11H6V6H11V2H21V5H27V9H19V14H10V17H1Z', '#c6d7dd')) +
-    part('stephen', driver('stephen', colour))),
+    part('stephen', driver('stephen-side', colour, {facing: 'left'}))),
   layers: time => {
     const {x, y} = rocketPosition(time);
     const collapse = ease(time, 6790, 7740);

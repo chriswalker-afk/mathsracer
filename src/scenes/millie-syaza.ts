@@ -1,25 +1,12 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
-import { ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { ease, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 const outfits = {
-  millie: {base: '#ce713e', light: '#f0a44e', faceX: 65, faceY: 128},
-  syaza: {base: '#1c8e86', light: '#5ac1a8', faceX: 174, faceY: 137},
+  millie: {base: '#ce713e', light: '#f0a44e'},
+  syaza: {base: '#1c8e86', light: '#5ac1a8'},
 };
 type Racer = keyof typeof outfits;
-
-const faceClips = '<defs>' +
-  '<clipPath id="millie-face">' +
-  path('M0 0H122L130 45V72L126 93 111 113 95 130 57 141 30 133 0 140Z', '#fff') +
-  '</clipPath><clipPath id="syaza-face">' +
-  path('M140 18H228V132H211L192 136 174 142 152 137 129 127 118 117 126 86 131 63 126 44Z', '#fff') +
-  '</clipPath><filter id="pit-camera-colour"><feColorMatrix type="saturate" values=".27"/></filter></defs>';
-
-function head(racer: Racer, x: number, y: number, scale: number): string {
-  const {faceX, faceY} = outfits[racer];
-  return place(`<g clip-path="url(#${racer}-face)">${portraitSprite('millie-syaza', 0, 0, 228, 200)}</g>`,
-    `translate(${x} ${y}) scale(${scale}) translate(-${faceX} -${faceY})`);
-}
 
 function parkedCars(): string {
   return circuitBackdrop() +
@@ -55,7 +42,7 @@ function sneakingRacer(racer: Racer): string {
     path('M-12-33H5L14-28 10-11-9-12-15-21Z', '#23333e') +
     path('M-9-30H5L11-25 8-13H-7L-12-21Z', base) +
     rect(-8, -20, 15, 2, light) + rect(-1, -29, 2, 12, '#e0dcbd') +
-    part(`${racer}-sneak-head`, head(racer, -1, -26, .34)) +
+    part(`${racer}-sneak-head`, sceneHead(`${racer}-side`, -11, -52, 26)) +
     place(part(`${racer}-sneak-arm`, path('M-4-3H3L10 4H17V10H6L0 5H-4Z', light) +
       rect(14, 4, 5, 5, '#d6a281')), 'translate(7 -27)');
 }
@@ -95,7 +82,7 @@ function seatedRacer(racer: Racer, x: number): string {
     path('M-32 32L-26 9-14-3H12L28 8 36 32Z', '#374054') +
     path('M-27 29L-21 11-12 1H12L25 11 31 29Z', base) +
     path('M-25 17L-13 11H-8V17H-13L-24 23ZM22 15H29V22H19ZM-1 12H2V29H-1Z', light) +
-    head(racer, 0, 7, .56), `translate(${x} 109)`);
+    part(`${racer}-cafe-head`, sceneHead(racer, -22, -42, 44)), `translate(${x} 109)`);
 }
 
 const cup = path('M-13-17H13V-12L9 13H-9L-12-11Z', '#5b4950') +
@@ -162,7 +149,9 @@ export const millieSyazaScene: RacerScene = {
     {at: 13790, tone: 1320, duration: .16, sweepTo: 872, wave: 'sine'},
     {at: 14160, tone: 1047, duration: .2, sweepTo: 773, wave: 'sine'},
   ],
-  art: () => stage('millie-syaza', faceClips + part('empty-grid', parkedCars()) +
+  art: () => stage('millie-syaza',
+    '<defs><filter id="pit-camera-colour"><feColorMatrix type="saturate" values=".27"/></filter></defs>' +
+    part('empty-grid', parkedCars()) +
     part('security-camera',
       '<g filter="url(#pit-camera-colour)">' + pitLane() +
       part('millie-sneak', sneakingRacer('millie')) +
@@ -201,6 +190,8 @@ export const millieSyazaScene: RacerScene = {
       'syaza-far-foot': {transform: `rotate(${Math.round(28 * steps)})`},
       'camera-recording': {opacity: .93},
       cafe: {display: cafe ? 'inline' : 'none'},
+      'millie-cafe-head': {transform: `rotate(${Math.round(7 * firstSip)} 0 0)`},
+      'syaza-cafe-head': {transform: `rotate(${Math.round(-7 * secondSip)} 0 0)`},
       'millie-sip-arm': {d: sipArm(102, ...millieCup)},
       'syaza-sip-arm': {d: sipArm(188, ...syazaCup)},
       'millie-cup': {transform: `${translate(...millieCup)} rotate(${Math.round(-9 * firstSip)})`},
