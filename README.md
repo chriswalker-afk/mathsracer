@@ -40,6 +40,10 @@ Three more individual scenes follow the shared launch, with an overloaded expedi
 
 The next set adds an inflatable T. rex, a quiet garden, and an extended coffee stop. See the [PR06 scenes and acceptance criteria](docs/PR06.md).
 
+## PR07 — Naomi, Paul G and Jances
+
+The next set adds an international flight, a sauce spill, and a classroom derivation. See the [PR07 scenes and acceptance criteria](docs/PR07.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -55,6 +59,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR07
+## Next step — PR08
 
-Build the individual animated scenes for Naomi, Paul G and Jances.
+Build the individual animated scenes for Rachel G, John and Rachel N.

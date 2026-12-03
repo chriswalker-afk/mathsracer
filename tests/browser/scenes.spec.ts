@@ -92,6 +92,30 @@ const stories: readonly Story[] = [
     after: [['security-camera', 'display', 'none'], ['race-alert', 'opacity', '1'], ['next-round', 'opacity', '1']],
     captures: ['42-duo-pit-exit', '43-duo-second-round', '44-duo-result'],
   },
+  {
+    id: 'naomi', name: 'Naomi', code: 'DNS', detail: 'Currently on another continent.',
+    actionAt: 6520, actionShot: '2', motion: 'plane', effect: 'plane',
+    punchAt: 15680, punch: 'no-route', punchShot: '5', caption: 'There’s no driving route from here.',
+    punchAttribute: 'opacity', before: [['map', 'opacity', '0'], ['no-route', 'opacity', '0']],
+    after: [['no-route', 'opacity', '1'], ['searching', 'opacity', '0'], ['return-route', 'opacity', '1']],
+    captures: ['45-naomi-flight', '46-naomi-no-route', '47-naomi-result'],
+  },
+  {
+    id: 'paul-g', name: 'Paul G', code: 'DNS', detail: 'Sauce exclusion zone established.',
+    actionAt: 10360, actionShot: '4', motion: 'bottle', effect: 'spill',
+    punchAt: 14860, punch: 'barrier', punchShot: '5', caption: 'Paul is staying outside the sauce zone.',
+    punchAttribute: 'opacity', before: [['barrier', 'opacity', '0'], ['spill', 'opacity', '0']],
+    after: [['barrier', 'opacity', '1'], ['sauce-stream', 'opacity', '0'], ['spill', 'opacity', '1']],
+    captures: ['48-paul-g-sauce-spill', '49-paul-g-barrier', '50-paul-g-result'],
+  },
+  {
+    id: 'jances', name: 'Jances', code: 'DNS', detail: 'Theoretical race completed. Practical race pending.',
+    actionAt: 5520, actionShot: '2', motion: 'grid-call', effect: 'grid-call',
+    punchAt: 14570, punch: 'motion-equation', punchShot: '4', caption: 'The race has equations of motion.',
+    punchAttribute: 'opacity', before: [['classroom', 'display', 'none'], ['motion-equation', 'opacity', '0']],
+    after: [['classroom', 'display', 'inline'], ['grid-call', 'opacity', '0'], ['motion-equation', 'opacity', '1']],
+    captures: ['51-jances-grid-call', '52-jances-equations', '53-jances-result'],
+  },
 ];
 
 async function checkLayers(stage: Locator, checks: readonly LayerCheck[] = []) {
@@ -244,6 +268,31 @@ test('the garden holds reduced-motion shots and still silences the race notifica
   await noOverflow(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', {name: 'Kaifa', exact: true})).toBeFocused();
+  await page.clock.runFor(18000);
+  await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
+});
+
+test('the reduced-motion classroom holds the grid call and advances to the derivation', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await choose(page, 'Jances');
+  await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
+  await launch(page);
+  await page.clock.runFor(6560);
+  const stage = page.locator('[data-cutscene="jances"]');
+  await expect(stage).toHaveAttribute('data-shot', '2');
+  await checkLayers(stage, [['call-two', 'opacity', '1'], ['grid-call', 'opacity', '1']]);
+  const gesture = stage.locator('[data-part="gesture"]');
+  const still = await gesture.getAttribute('transform');
+  await page.clock.runFor(700);
+  await expect(gesture).toHaveAttribute('transform', still!);
+  await checkLayers(stage, [['call-two', 'opacity', '1'], ['call-one', 'opacity', '0']]);
+
+  await page.clock.runFor(8570);
+  await expect(stage).toHaveAttribute('data-shot', '4');
+  await checkLayers(stage, [['grid-call', 'opacity', '0'], ['motion-equation', 'opacity', '1']]);
+  await noOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Jances', exact: true})).toBeFocused();
   await page.clock.runFor(18000);
   await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
 });

@@ -37,3 +37,8 @@
 
 - Ed's inflatable costume and door, Kaifa's garden and reading nook, and the pit camera and café for Millie and Syaza use original hand-authored logical-pixel SVG. Kaifa's reader uses her accepted portrait. Separate masks isolate each racer from the accepted shared portrait for the security footage and café.
 - The scene sources define the camera movement, held poses and original synthesized sounds, including the costume squeak, phone alerts and birdsong.
+
+## PR07 individual scenes
+
+- Naomi's flight map and postcard, Paul G's condiments and pit crew, and Jances's classroom and chalk diagrams use original hand-authored logical-pixel SVG. The scenes reuse the accepted racer portraits, existing car geometry and Bandar Circuit backdrop.
+- The three scene sources define the flight and return route, the spread of the sauce, the staged chalk work, and the associated reduced-motion poses and synthesized cues.
