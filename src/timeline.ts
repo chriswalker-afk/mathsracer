@@ -27,7 +27,8 @@ export function crossedCues(phase:Phase,previous:number,current:number):readonly
 export interface Clock { now():number; request(cb:()=>void):number; cancel(id:number):void }
 export class ScenePlayer {
  private handle:number|null=null; private generation=0;
- constructor(private readonly clock:Clock){}
+ private readonly clock:Clock;
+ constructor(clock:Clock){this.clock=clock;}
  cancel(){this.generation++;if(this.handle!==null){this.clock.cancel(this.handle);this.handle=null;}}
  play(phase:Phase,onFrame:(elapsed:number)=>void,onCue:(cue:Cue)=>void,onComplete:()=>void){
   this.cancel();const generation=this.generation,start=this.clock.now();let previous=-1;
