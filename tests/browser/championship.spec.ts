@@ -94,15 +94,22 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
   const last = 'rachel-g';
   const earlier = requiredEndings.filter(({racer}) => racer.id !== last);
-  for (const {racer} of earlier) {
+  for (const [index, {racer}] of earlier.entries()) {
     await selectRacer(page, racer.id);
     await finishRace(page, racer.id);
+    if (index === 7) {
+      await openStandings(page);
+      await progress(page, 8);
+      await noOverflow(page);
+      await page.getByRole('button', {name: 'Back to result'}).click({force: true});
+    }
     await page.getByRole('button', {name: 'Select another racer'}).click({force: true});
   }
   // Reach the last result through the normal title and collection controls.
   await page.keyboard.press('Escape');
   await openStandings(page);
   await progress(page, 14);
+  await noOverflow(page);
   await expect(ceremony(page)).toHaveCount(0);
   await expect(page.getByRole('region', {name: 'Endings to find'}).getByText('Rachel G', {exact: true})).toBeVisible();
   await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
@@ -112,6 +119,9 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   await progress(page, 15);
   await expect(page.getByRole('region', {name: 'Endings to find'})).toHaveCount(0);
   await evidence(page, info.project.name, '65-standings-complete');
+  if (info.project.name === '390x844') {
+    await expect(endings(page).nth(5)).toBeInViewport({ratio: 0.95});
+  }
   const results = page.getByRole('region', {name: 'Recorded results'});
   await results.focus();
   await page.keyboard.press('End');

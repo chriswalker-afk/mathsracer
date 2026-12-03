@@ -73,7 +73,6 @@ button[aria-disabled="true"] {
 header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 24px) 1}
 .logo{text-shadow:2px 2px #08102c,3px 4px #07102a}
 .build-label{color:#ffde61;letter-spacing:.08em}
-.cabinet[data-screen=title] main,.cabinet[data-screen=opening] main{justify-content:center}
 .arcade-title{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:20px;align-items:center}
 .attract-window,.opening-art{border:3px solid #83c5ff;box-shadow:0 0 0 3px #0a163d,0 0 0 5px #416ae0;background:#10204f;min-width:0;overflow:hidden}
 .arcade-marquee,.attract-strip{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;gap:6px;font-family:monospace;font-weight:900;font-size:clamp(11px,1.2vw,15px);letter-spacing:.04em}
@@ -82,7 +81,18 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
 .attract-strip{background:#0d1741;color:#b9e8ff;border-top:2px solid #d4e5ff}
 .attract-strip strong{color:#ffdd42;text-align:right}
 .circuit-art{width:100%;height:auto;display:block;aspect-ratio:16/9;image-rendering:pixelated}
-.arcade-copy{display:grid;gap:12px;min-width:0;text-align:center;justify-items:stretch;align-content:center}
+.arcade-copy {
+ display: grid;
+ align-content: center;
+ gap: 12px;
+ min-width: 0;
+ padding: clamp(12px, 2.2vw, 24px);
+ border: 2px solid #6089d1;
+ border-block-start-color: #9dc9ff;
+ background: linear-gradient(155deg, #1b3478, #101b45 75%);
+ box-shadow: 0 4px #08132e;
+ text-align: center;
+}
 .arcade-copy h1{width:100%;line-height:0;min-width:0}
 .brand-mark{width:100%;height:auto;max-height:175px;filter:drop-shadow(0 4px #07102c)}
 .arcade-kicker,.arcade-hint{font-family:monospace;font-weight:900;color:#cfe5ff;letter-spacing:.04em;font-size:clamp(10px,1.25vw,14px);line-height:1.35}
@@ -92,6 +102,12 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
 .arcade-copy .primary{min-height:56px;border:3px solid #ffdc40;background:linear-gradient(#e84838,#bb1636);color:#fff3a3;font-family:monospace;font-style:italic;font-size:clamp(21px,3vw,36px);text-transform:uppercase;letter-spacing:.05em;text-shadow:2px 2px #7c1732;box-shadow:0 4px #73152f,0 0 0 2px #131d44}
 .arcade-copy .primary:hover{background:#f04e33;color:#fff}
 .opening-screen{display:grid;gap:12px}
+.broadcast-heading {
+ padding: 4px 8px;
+ border-inline-start: 3px solid var(--line);
+ border-block-end: 1px solid #5379bb;
+ background: linear-gradient(90deg, #1b3371, #111b42);
+}
 .opening-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .opening-heading h1{font-size:clamp(16px,2.1vw,27px)}
 .broadcast{font-family:monospace;font-weight:900;background:#bd2846;color:#fff;padding:5px 8px;white-space:nowrap;font-size:12px;border:1px solid #f6a69a}
@@ -104,6 +120,10 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
 .opening-progress i.active{background:#ffda3b;border-color:#ffef9e}
 .opening-screen .actions{margin-top:2px}
 @media(max-width:620px) and (orientation:portrait){
+ .cabinet:not([data-screen=title], [data-screen=select]) main {
+  justify-content: flex-start;
+  padding-block-start: clamp(10px, 4dvh, 34px);
+ }
  .arcade-title{grid-template-columns:1fr;gap:16px;align-content:center}
  .arcade-copy{grid-row:1;gap:8px}.brand-mark{max-height:115px}
  .arcade-kicker,.arcade-hint{font-size:11px}
@@ -116,14 +136,15 @@ header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 
 }
 @media(max-height:500px) and (orientation:landscape){
  .arcade-title{gap:14px;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
- .arcade-copy{gap:7px}.brand-mark{max-height:105px}.arcade-kicker,.arcade-hint{font-size:10px}
+ .arcade-copy{gap:7px;padding:10px}.brand-mark{max-height:105px}.arcade-kicker,.arcade-hint{font-size:10px}
  .race-ticket{padding:6px;font-size:11px}.arcade-copy .primary{min-height:44px;font-size:25px}
  .arcade-marquee,.attract-strip{padding:4px 7px;font-size:11px}
- .opening-screen{gap:8px}.opening-layout{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
- /* Leave vertical space for the cabinet header, preferences and opening controls. */
- .opening-art {
-  width: min(100%, max(220px, calc((100dvh - 170px) * 16 / 9)));
-  justify-self: end;
+ .broadcast-heading{padding:2px 6px}
+ .opening-screen,.race-screen{width:min(100%, 760px);margin-inline:auto}
+ .opening-screen{gap:8px}
+ .opening-layout {
+  grid-template-columns: minmax(0, min(55%, max(220px, (100dvh - 170px) * 16 / 9))) minmax(0, 1fr);
+  gap: 14px;
  }
  .opening-commentary {
   padding: clamp(6px, 2.5dvh, 10px);

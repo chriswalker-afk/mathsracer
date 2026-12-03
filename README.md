@@ -1,6 +1,6 @@
 # Faculty Grand Prix
 
-A deliberately playful retro arcade racing game for a staff audience. The player selects a racer, sees a convincing racing introduction, and discovers a unique animated comedy scene instead of a conventional race.
+A deliberately playful retro arcade racing game. The player selects a racer, sees a convincing racing introduction, and discovers a unique animated comedy scene. [Play Faculty Grand Prix](https://grandprix.mrwalkermaths.com/).
 
 ## Visual direction
 
@@ -56,6 +56,10 @@ The title and results screens open the championship standings. Each completed in
 
 Turn on Sound for the original arcade music, racer selection cues and result jingles. Each authored scene times its music break to the story, and the parking, dinosaur and sauce scenes hold the reaction before the punchline. See the [PR10 scope and acceptance criteria](docs/PR10.md).
 
+## PR11 — Visual polish and production release
+
+The title, broadcasts and results use a consistent cabinet frame. Portrait race captions have a full-width panel, more championship rows fit on phones, and compact landscape keeps the feed and controls in view. See the [PR11 scope and release verification](docs/PR11.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -70,7 +74,3 @@ npm run test:browser
 ```
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
-
-## Next step — PR11
-
-Complete graphical acceptance and prepare the production release.
