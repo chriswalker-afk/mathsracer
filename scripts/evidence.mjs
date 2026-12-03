@@ -7,7 +7,7 @@ if (viewports.length === 0) throw Error('Expected screenshot evidence for at lea
 for(const view of viewports){
  const [width,height]=view.split('x').map(Number);
  const screenshots = (await readdir(root+'/'+view)).filter(x=>x.endsWith('.png')).sort();
- if (screenshots.length !== 17) throw Error(`Expected 17 original screenshots for ${view}, found ${screenshots.length}`);
+ if (screenshots.length !== 26) throw Error(`Expected 26 original screenshots for ${view}, found ${screenshots.length}`);
  for(const name of screenshots){
   const path=root+'/'+view+'/'+name, data=await readFile(path);
   if(data.readUInt32BE(16)!==width||data.readUInt32BE(20)!==height)throw Error('Wrong screenshot dimensions: '+path);

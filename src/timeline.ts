@@ -13,7 +13,8 @@ export interface Beat { readonly at:number; readonly label:string }
 export interface Keyframe {readonly at:number;readonly value:number;readonly interpolation?:'linear'|'hold'}
 export type Track = {readonly kind:'keys';readonly keys:readonly Keyframe[]} | {readonly kind:'cycle';readonly period:number;readonly frames:number};
 export type Channels = 'camera'|'carX'|'suspension'|'wheelFrame'|'flagFrame';
-export interface Timeline { readonly duration:number; readonly beats:readonly Beat[]; readonly cues:readonly Cue[]; readonly tracks:Readonly<Record<Channels,Track>> }
+export interface Playback { readonly duration:number; readonly cues:readonly Cue[] }
+export interface Timeline extends Playback { readonly beats:readonly Beat[]; readonly tracks:Readonly<Record<Channels,Track>> }
 const keys=(...values:Keyframe[]):Track=>({kind:'keys',keys:values});
 const cycle=(period:number,frames:number):Track=>({kind:'cycle',period,frames});
 const motion={suspension:cycle(140,2),wheelFrame:cycle(90,4),flagFrame:cycle(180,2)};
@@ -86,8 +87,11 @@ export function sampleTimeline(def:Timeline,ms:number,reduced=false):Frame{
 }
 export function sample(phase:Phase,ms:number,reduced=false):Frame {return sampleTimeline(timeline(phase),ms,reduced);}
 export function crossedCues(phase:Phase,previous:number,current:number):readonly Cue[]{
+ return cuesBetween(timeline(phase),previous,current);
+}
+function cuesBetween(playback:Playback,previous:number,current:number):readonly Cue[]{
  if(!Number.isFinite(current)||current<previous)return [];
- return timeline(phase).cues.filter(c=>c.at>previous&&c.at<=current);
+ return playback.cues.filter(c=>c.at>previous&&c.at<=current);
 }
 export interface Clock { now():number; request(cb:()=>void):number; cancel(id:number):void }
 export class ScenePlayer {
@@ -95,15 +99,16 @@ export class ScenePlayer {
  private readonly clock:Clock;
  constructor(clock:Clock){this.clock=clock;}
  cancel(){this.generation++;if(this.handle!==null){this.clock.cancel(this.handle);this.handle=null;}}
- play(phase:Phase,onFrame:(elapsed:number)=>void,onCue:(cue:Cue)=>void,onComplete:()=>void){
+ play(source:Phase|Playback,onFrame:(elapsed:number)=>void,onCue:(cue:Cue)=>void,onComplete:()=>void){
+  const playback=typeof source==='string'?timeline(source):source;
   this.cancel();const generation=this.generation,start=this.clock.now();let previous=-1;
   const tick=()=>{
    if(generation!==this.generation)return;
-   this.handle=null;const elapsed=Math.min(timeline(phase).duration,Math.max(previous,0,this.clock.now()-start));
+   this.handle=null;const elapsed=Math.min(playback.duration,Math.max(previous,0,this.clock.now()-start));
    onFrame(elapsed);if(generation!==this.generation)return;
-   for(const cue of crossedCues(phase,previous,elapsed)){onCue(cue);if(generation!==this.generation)return;}
+   for(const cue of cuesBetween(playback,previous,elapsed)){onCue(cue);if(generation!==this.generation)return;}
    previous=elapsed;
-   if(elapsed>=timeline(phase).duration){onComplete();return;}
+   if(elapsed>=playback.duration){onComplete();return;}
    if(generation===this.generation)this.handle=this.clock.request(tick);
   };
   tick();

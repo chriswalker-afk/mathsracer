@@ -1,5 +1,9 @@
 # Development status
 
+## PR04 — Adey, Asaf and Phil
+
+The first three individual scenes follow the shared launch and end with their own race results. See the [PR04 scenes and acceptance criteria](docs/PR04.md).
+
 ## PR03 — Shared race broadcast and results
 
 The confirmed racer takes the grid at Bandar Circuit. The broadcast includes their portrait and car colours, timed commentator captions, start lights, opt-in synthesized audio and a results card. See the [PR03 scope and acceptance criteria](docs/PR03.md).
@@ -31,4 +35,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR04 introduces the individual animated scenes for Adey, Asaf and Phil.
+PR05 adds the individual animated scenes for Paul A, Rachel B and Chris.

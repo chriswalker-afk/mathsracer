@@ -3,9 +3,12 @@ import {createHash} from 'node:crypto';
 const portraitDirectory = 'src/portraits';
 const portraits = (await readdir(portraitDirectory)).filter(file => file.endsWith('.png')).sort();
 if (portraits.length !== 16) throw Error(`Expected 16 individual racer portraits, found ${portraits.length}`);
+const sceneDirectory = 'src/scenes';
+const scenes = (await readdir(sceneDirectory)).filter(file => file.endsWith('.ts')).sort();
 const paths=[
  'docs/concept-art/racer-select-approved.png', 'src/arcade-art.ts', 'src/attract.ts',
  'src/timeline.ts', 'src/audio.ts', 'src/race.ts',
+ ...scenes.map(file => `${sceneDirectory}/${file}`),
  ...portraits.map(file => `${portraitDirectory}/${file}`),
 ];
 const records=[];for(const path of paths){const bytes=await readFile(path);records.push({path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}

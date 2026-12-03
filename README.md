@@ -28,6 +28,10 @@ The 4 × 4 roster uses 16 individual, transparent portraits. Selecting a racer a
 
 Confirming a racer starts a grid introduction at Bandar Circuit, a 3–2–1 countdown and an animated race sequence with timed commentator captions. The result card shows the chosen racer and provides replay and return controls. See the [PR03 scope and acceptance criteria](docs/PR03.md).
 
+## PR04 — Adey, Asaf and Phil
+
+The first three racers with individual stories each get an animated cutscene and a matching result after the shared launch. See the [PR04 scenes and acceptance criteria](docs/PR04.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -43,6 +47,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR04
+## Next step — PR05
 
-Build the first individual animated scenes for Adey, Asaf and Phil.
+Build the individual animated scenes for Paul A, Rachel B and Chris.
