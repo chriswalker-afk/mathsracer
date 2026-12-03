@@ -1,9 +1,3 @@
-import type { Racer } from './roster.ts';
-export function avatar(r:Racer):string {
- // Neutral original helmet symbols, deliberately not portraits.
- const head='<path fill="#18223f" d="M5 2h10v2h3v10h-2v3H4v-3H2V4h3z"/><path fill="'+r.color+'" d="M5 3h10v2h2v8h-3v3H6v-3H3V5h2z"/><path fill="#f1f5ff" d="M5 6h10v5H5z"/><path fill="#344463" d="M6 7h8v3H6z"/><path fill="#fff" d="M7 7h3v1H7z"/><path fill="#f5c849" d="M9 3h2v3H9z"/><path fill="#18223f" d="M3 17h14v3H3z"/>';
- return '<svg aria-hidden="true" viewBox="0 0 '+(r.members.length===2?'40 20':'20 20')+'" shape-rendering="crispEdges">'+head+(r.members.length===2?'<g transform="translate(20 0)">'+head.replaceAll(r.color,'#16a7a1')+'</g>':'')+'</svg>';
-}
 export function sceneArt(color:string):string{
 return '<svg class="track-art" aria-hidden="true" viewBox="0 0 320 144" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges"><defs><clipPath id="track-clip"><rect width="320" height="144"/></clipPath></defs><g clip-path="url(#track-clip)">'+
 '<path fill="#3b7bf0" d="M0 0h320v144H0z"/><g fill="#d4efff"><path d="M24 15h28v5h14v5H15v-5h9z"/><path d="M186 13h32v6h16v5h-65v-5h17z"/></g>'+

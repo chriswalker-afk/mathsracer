@@ -1,5 +1,9 @@
 # Development status
 
+## PR02 — Racer portraits and animated selection
+
+The selection screen has 16 independent portraits, a responsive 4 × 4 roster, a featured profile with fictional stats, and a Bandar Circuit preview. The portrait motion follows the game's motion preference. See the [PR02 scope](docs/PR02.md) and the [implementation and acceptance record](https://github.com/chriswalker-afk/mathsracer/pull/3).
+
 ## PR01 — Retro arcade visual identity, title screen and opening cinematic
 
 [PR #2](https://github.com/chriswalker-afk/mathsracer/pull/2) records the verified commit, CI run and visual acceptance evidence. PR01 introduces original layered pixel art, a custom bitmap logo, an animated title screen and a three-shot opening with synthesized audio and skip and back controls. In compact landscape, the opening sizes its artwork and commentary to keep the cabinet controls visible. See the [PR01 scope](docs/PR01.md) and [acceptance contract](docs/ACCEPTANCE.md).
@@ -23,4 +27,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-Plan PR02 from the accepted PR01 baseline. The planned scope is final independent racer portraits, selection animation and roster polish.
+Plan PR03 from the accepted PR02 baseline. It covers the shared race introduction after racer selection, countdown, commentary and results.

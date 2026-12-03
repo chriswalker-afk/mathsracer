@@ -1,0 +1,421 @@
+.selection {
+  --card-art-height: clamp(60px, min(11.4dvh, (100dvh - 418px) / 4), 110px);
+  --profile-art-height: clamp(132px, 23dvh, 216px);
+  --preview-width: 184px;
+  display: grid;
+  gap: 12px;
+}
+
+.selection h1 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  padding: 4px 10px;
+  border-block: 1px solid #5279bf;
+  background: linear-gradient(90deg, #14214d, #224798 50%, #14214d);
+  font-size: clamp(19px, 3.2vw, 38px);
+  font-style: italic;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.selection h1::before,
+.selection h1::after {
+  content: "";
+  height: 12px;
+  background: repeating-conic-gradient(#a9c9f5 0 25%, #14234e 0 50%) 0 0 / 12px 12px;
+}
+
+.select-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.racer {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--card-art-height) 1fr;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border-color: #8ba9e1;
+  background: #101b41;
+  box-shadow: 0 2px #07132e;
+}
+
+.racer:hover,
+.racer:focus-visible {
+  z-index: 1;
+}
+
+.racer-art,
+.profile-top {
+  position: relative;
+  background:
+    repeating-conic-gradient(#080b3d45 0 25%, transparent 0 50%) 0 0 / 28px 28px,
+    linear-gradient(155deg, var(--racer), color-mix(in srgb, var(--racer) 42%, #122048));
+}
+
+.racer-art,
+.profile-art {
+  overflow: hidden;
+}
+
+.racer-portrait {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.racer-name {
+  display: grid;
+  place-items: center;
+  padding: 4px 3px;
+  border-top: 1px solid #86b3f2;
+  font: 900 clamp(11px, 1.25vw, 16px)/1.1 monospace;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.racer[aria-pressed="true"] {
+  z-index: 1;
+  border-color: #fff1a0;
+  box-shadow: 0 0 0 2px #e7a036, 0 0 9px #ffc74685;
+}
+
+.racer[aria-pressed="true"] .racer-name {
+  border-color: #ffe879;
+  color: #fff09d;
+}
+
+.profile,
+.racer-details {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile {
+  padding: 8px;
+  border: 2px solid #8bb8ff;
+  background: linear-gradient(140deg, #15256e, #11163c);
+  box-shadow: 0 2px #0a1535;
+}
+
+.profile-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  min-height: var(--profile-art-height);
+  border: 1px solid #b2c8f4;
+  overflow: hidden;
+}
+
+.profile-art {
+  position: relative;
+  background: radial-gradient(ellipse at center, #ffefbb24, transparent 72%);
+}
+
+.profile-art .racer-portrait {
+  object-position: center 75%;
+}
+
+.profile-copy {
+  container-type: inline-size;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  background: linear-gradient(90deg, #11113359, #0a1032d9);
+}
+
+.profile-copy h2 {
+  font-size: clamp(18px, 20cqi, 36px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-shadow: 2px 2px #13142a;
+}
+
+.profile-copy p {
+  padding: 3px 6px;
+  background: #ffe04d;
+  color: #161a36;
+  font: 900 clamp(11px, 1.15vw, 15px)/1.2 monospace;
+  overflow-wrap: anywhere;
+}
+
+.stats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 8px;
+  border: 1px solid #567ec7;
+  background: #0d1944;
+}
+
+.stat {
+  --meter-color: #ffdc49;
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 6px;
+  font: 900 13px/1.1 monospace;
+}
+
+.stat:nth-child(2) { --meter-color: #55dbf2; }
+.stat:nth-child(3) { --meter-color: #dc9cff; }
+.stat:nth-child(4) { --meter-color: #f68dcb; }
+
+.stat dd {
+  margin: 0;
+}
+
+.stat-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  height: 10px;
+  border: 1px solid #8ca6d3;
+  background: #151e45;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--meter-color) 0 7px, #18244a 7px 8px);
+}
+
+.next-race {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--preview-width));
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #83b6f7;
+  background: #183879;
+}
+
+.next-race-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.next-race strong {
+  font: 900 clamp(14px, 1.65vw, 20px)/1.1 monospace;
+}
+
+.laps {
+  color: #b7d5ff;
+  font: 900 11px/1.1 monospace;
+}
+
+.race-preview {
+  width: 100%;
+  border: 1px solid #99c2ff;
+  overflow: hidden;
+}
+
+.race-preview [data-layer^="car-"],
+.race-preview [data-layer="speed"] {
+  display: none;
+}
+
+.selection .primary {
+  min-width: min(100%, 168px);
+  border-color: #ffe264;
+  background: linear-gradient(#d9443d, #a51f3a);
+  color: #fff4a8;
+  font-family: monospace;
+  font-style: italic;
+  font-size: 17px;
+  text-shadow: 1px 2px #741633;
+  box-shadow: 0 3px #711b34;
+}
+
+.selection .primary:hover {
+  background: #b32b3b;
+  border-color: #fff5a3;
+}
+
+[data-reduced="false"] .racer[aria-pressed="true"] .racer-portrait {
+  animation: portrait-arrive 230ms ease-out;
+}
+
+[data-reduced="false"] .profile-art .racer-portrait {
+  animation: portrait-arrive 310ms ease-out;
+}
+
+@keyframes portrait-arrive {
+  0% { transform: translateY(14%) scale(.96); }
+  60% { transform: translateY(-3%); }
+  100% { transform: none; }
+}
+
+@media (max-width: 620px) and (orientation: portrait) {
+  .selection {
+    --card-art-height: clamp(44px, 7.2dvh, 63px);
+    --profile-art-height: clamp(82px, 13.2dvh, 115px);
+    --preview-width: 91px;
+    gap: 9px;
+  }
+
+  .select-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .roster {
+    gap: 6px;
+  }
+
+  .profile,
+  .racer-details {
+    gap: 6px;
+  }
+
+  .profile {
+    padding: 6px;
+  }
+
+  .profile-copy h2 {
+    font-size: 24px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 10px;
+    padding: 7px 8px;
+  }
+
+  .stat {
+    grid-template-columns: 34px minmax(0, 1fr) 22px;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .selection .primary {
+    font-size: 15px;
+  }
+
+  .next-race {
+    padding: 5px 6px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .selection {
+    --card-art-height: clamp(23px, (100dvh - 270px) / 4, 63px);
+    --profile-art-height: 62px;
+    --preview-width: clamp(64px, 17dvh, 95px);
+    gap: 5px;
+  }
+
+  .selection h1 {
+    padding-block: 2px;
+    font-size: 20px;
+  }
+
+  .selection h1::before,
+  .selection h1::after {
+    height: 6px;
+  }
+
+  .select-layout {
+    gap: 9px;
+  }
+
+  .roster {
+    gap: 5px;
+  }
+
+  .racer:focus-visible {
+    outline-offset: 1px;
+  }
+
+  .racer-name {
+    padding: 2px 3px;
+    font-size: 11px;
+  }
+
+  .profile,
+  .racer-details {
+    gap: 4px;
+  }
+
+  .profile {
+    padding: 4px;
+  }
+
+  .profile-copy {
+    gap: 3px;
+    padding: 4px 6px;
+  }
+
+  .profile-copy h2 {
+    font-size: clamp(18px, 2.6vw, 25px);
+  }
+
+  .profile-copy p {
+    padding: 2px 3px;
+  }
+
+  .stats {
+    gap: 3px;
+    padding: 4px 5px;
+  }
+
+  .stat {
+    grid-template-columns: 36px minmax(0, 1fr) 23px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .meter {
+    height: 8px;
+  }
+
+  .next-race {
+    padding: 3px 5px;
+  }
+
+  .next-race-copy {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .next-race-copy strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .next-race-copy .laps {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .selection .primary {
+    min-width: min(100%, 125px);
+    font-size: 13px;
+  }
+}

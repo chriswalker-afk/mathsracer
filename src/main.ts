@@ -1,11 +1,12 @@
 import './style.css';
+import './selection.css';
 import {ROSTER,racerById,moveSelection} from './roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from './state.ts';
 import type {Event,GameState,Preferences} from './state.ts';
 import {sample,ScenePlayer} from './timeline.ts';
 import type {Phase} from './timeline.ts';
 import {ArcadeAudio} from './audio.ts';
-import {avatar,sceneArt} from './art.ts';
+import {sceneArt} from './art.ts';
 import {brandMark,circuitArt} from './arcade-art.ts';
 import {AttractPlayer,attractFrame,openingFrame,paintCircuit,attractCue} from './attract.ts';
 
@@ -27,12 +28,58 @@ function preferences(){
 function shell(content:string){
  return '<div class="cabinet" data-screen="'+state.screen+'" data-crt="'+state.preferences.crt+'" data-reduced="'+state.preferences.reducedMotion+'"><header><div class="logo" aria-label="Faculty Grand Prix"><span>FACULTY</span> <strong>GRAND PRIX</strong></div><span class="build-label">ARCADE EDITION</span></header><main id="screen" tabindex="-1">'+content+'</main><footer>'+preferences()+'</footer></div>';
 }
-function profile(){
- const r=racerById(state.racerId);
- return '<div class="profile-top" style="--racer:'+r.color+'">'+avatar(r)+'<div><span class="eyebrow">SELECTED RACER</span><h2>'+label(r.name)+'</h2><p>'+label(r.nickname)+'</p></div></div><div class="stats">'+['Speed','Grip','Boost','Style'].map((name,i)=>'<div class="stat"><span>'+name+'</span><span class="meter" aria-hidden="true"><i style="width:'+r.stats[i]*10+'%"></i></span><span>'+r.stats[i].toFixed(1)+'</span></div>').join('')+'</div><div class="next-race"><span class="eyebrow">NEXT RACE</span><strong>Bandar Circuit</strong></div>';
+function portrait(id: string) {
+ const url = new URL(`./portraits/${id}.png`, import.meta.url);
+ return `<img class="racer-portrait" src="${label(url.href)}" alt="" draggable="false">`;
 }
-function selectScreen(){
- return '<section class="selection"><h1>SELECT RACER</h1><div class="select-layout"><div class="roster" role="group" aria-label="Choose a racer; use arrow keys to move">'+ROSTER.map(r=>'<button class="racer" data-racer="'+r.id+'" style="--racer:'+r.color+'" aria-pressed="'+(r.id===state.racerId)+'" tabindex="'+(r.id===state.racerId?0:-1)+'" type="button" aria-label="'+label(r.name)+'">'+avatar(r)+'<span>'+label(r.name)+'</span></button>').join('')+'</div><aside class="profile" aria-label="Selected racer">'+profile()+'</aside></div><div class="actions">'+button('Back','back')+button('Confirm racer','confirm',true)+'</div></section>';
+
+function profile() {
+ const racer = racerById(state.racerId);
+ const stats = ['Speed', 'Grip', 'Boost', 'Style'].map((name, index) => {
+  const value = racer.stats[index];
+  return `<div class="stat">
+   <dt>${name}</dt>
+   <dd class="meter" aria-hidden="true"><i style="width:${value * 10}%"></i></dd>
+   <dd class="stat-value">${value.toFixed(1)}</dd>
+  </div>`;
+ }).join('');
+ return `<div class="profile-top" style="--racer:${racer.color}">
+  <div class="profile-art">${portrait(racer.id)}</div>
+  <div class="profile-copy">
+   <span class="eyebrow">SELECTED RACER</span>
+   <h2>${label(racer.name)}</h2>
+   <p>${label(racer.nickname)}</p>
+  </div>
+ </div><dl class="stats">${stats}</dl>`;
+}
+
+function selectScreen() {
+ const cards = ROSTER.map(racer => {
+  const selected = racer.id === state.racerId;
+  return `<button class="racer" type="button" data-racer="${racer.id}" style="--racer:${racer.color}"
+    aria-pressed="${selected}" tabindex="${selected ? 0 : -1}">
+   <span class="racer-art">${portrait(racer.id)}</span>
+   <span class="racer-name">${label(racer.name)}</span>
+  </button>`;
+ }).join('');
+ return `<section class="selection">
+  <h1>SELECT RACER</h1>
+  <div class="select-layout">
+   <div class="roster" role="group" aria-label="Choose a racer">${cards}</div>
+   <aside class="profile" aria-label="Selected racer">
+    <div class="racer-details">${profile()}</div>
+    <div class="next-race">
+     <div class="next-race-copy">
+      <span class="eyebrow">NEXT RACE</span>
+      <strong>Bandar Circuit</strong>
+      <span class="laps">3 LAPS</span>
+     </div>
+     <div class="race-preview">${circuitArt()}</div>
+    </div>
+   </aside>
+  </div>
+  <div class="actions">${button('Back', 'back')}${button('Confirm racer', 'confirm', true)}</div>
+ </section>`;
 }
 function render(focus=true){
  player.cancel();attract.cancel();audio.stop();audio.setEnabled(!state.preferences.muted);
@@ -79,7 +126,7 @@ function startPhase(phase:Exclude<Phase,'opening'>,session:number){
 }
 function updateSelection(){
  for(const b of app.querySelectorAll<HTMLButtonElement>('[data-racer]')){const selected=b.dataset.racer===state.racerId;b.setAttribute('aria-pressed',String(selected));b.tabIndex=selected?0:-1;}
- app.querySelector('.profile')!.innerHTML=profile();
+ app.querySelector('.racer-details')!.innerHTML=profile();
 }
 function updatePreferences(){
  writePreferences(storage(),state.preferences);audio.setEnabled(!state.preferences.muted);
