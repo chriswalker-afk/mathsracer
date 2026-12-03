@@ -1,5 +1,5 @@
 import {sample,sampleTrack} from './timeline.ts';
-import type {Clock,Cue,Track} from './timeline.ts';
+import type {Clock,Track} from './timeline.ts';
 export const ATTRACT_DURATION=7200;
 export const HIGHLIGHTS=['BANDAR CIRCUIT','3-LAP GRAND PRIX','16 RACER ENTRIES'] as const;
 export interface CircuitFrame {cloud:number;hill:number;camera:number;zoom:number;red:number;blue:number;gold:number;crowd:number;flag:number;wheel:number;speed:number;shot:number;suspension?:number}
@@ -22,7 +22,6 @@ export function openingFrame(ms:number,reduced=false):CircuitFrame{
  red:shot===2?38:sampleTrack(redTrack,t),blue:shot===2?143:sampleTrack(blueTrack,t),gold:shot===2?248:sampleTrack(goldTrack,t),
  crowd:reduced?0:f.flagFrame,flag:reduced?0:f.flagFrame,wheel:reduced?0:f.wheelFrame,speed:!reduced&&shot===1?1:0};
 }
-export const attractCue=(index:number):Cue=>({at:0,tone:[523.25,659.25,783.99][index]??523.25,duration:.18,wave:'triangle',gain:.035});
 export class AttractPlayer{
  private handle:number|null=null;private generation=0;private clock:Clock;
  constructor(clock:Clock){this.clock=clock;}

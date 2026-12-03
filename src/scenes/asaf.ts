@@ -54,6 +54,7 @@ function tide(): string {
 
 export const asafScene: RacerScene = {
   id: 'asaf',
+  scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 12700,
   outcome: {code: 'DNF', detail: 'Vehicle reclassified as an aquarium.'},

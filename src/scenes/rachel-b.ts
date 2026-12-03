@@ -78,6 +78,7 @@ const component = path('M-8-6H7V-3H10V5H-9V-3H-8Z', '#1c2841') +
 
 export const rachelScene: RacerScene = {
   id: 'rachel-b',
+  scoreBreak: {beat: 1},
   location: 'SERVICE BAY',
   duration: 13800,
   outcome: {code: 'DNS', detail: 'Estimated start date: 4–6 months.'},

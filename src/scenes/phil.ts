@@ -39,6 +39,7 @@ const tumbleweed = path('M-12-5H-8V-10H5V-7H11V-3H14V5H8V9H-5V7H-11V3H-14V-3H-12
 
 export const philScene: RacerScene = {
   id: 'phil',
+  scoreBreak: {beat: 0},
   location: 'STARTING GRID',
   duration: 13700,
   outcome: {code: 'DNS', detail: 'Estimated arrival: eventually.'},

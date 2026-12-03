@@ -27,7 +27,7 @@ const stories: readonly Story[] = [
   {
     id: 'adey', name: 'Adey', code: 'DNF', detail: 'Still attempting to leave the car park.',
     actionAt: 6540, actionShot: '2', motion: 'left-car', effect: 'parking-sensors',
-    punchAt: 11090, punch: 'scooter', punchShot: '3', caption: 'A scooter takes the last space.',
+    punchAt: 11090, punch: 'scooter', punchShot: '4', caption: 'A scooter takes the last space.',
     before: [['scooter', 'opacity', '0']], after: [['scooter', 'opacity', '1']],
     captures: ['18-adey-boxed-in', '19-adey-scooter', '20-adey-result'],
   },

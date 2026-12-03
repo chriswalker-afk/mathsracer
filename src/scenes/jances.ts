@@ -72,6 +72,7 @@ function lecturer(): string {
 
 export const jancesScene: RacerScene = {
   id: 'jances',
+  scoreBreak: {beat: 1},
   location: 'CIRCUIT FEED',
   duration: 16850,
   outcome: {code: 'DNS', detail: 'Theoretical race completed. Practical race pending.'},

@@ -9,8 +9,9 @@ import {championshipEntries,readEndings,writeEnding} from './championship.ts';
 import {sample,ScenePlayer,timeline} from './timeline.ts';
 import type {Cue,Playback} from './timeline.ts';
 import {ArcadeAudio} from './audio.ts';
+import {confirmRacer,raceMusic,recordScratch,resultJingle,selectionTick,titleMusic} from './music.ts';
 import {brandMark,circuitArt} from './arcade-art.ts';
-import {AttractPlayer,attractFrame,openingFrame,paintCircuit,attractCue} from './attract.ts';
+import {AttractPlayer,attractFrame,openingFrame,paintCircuit} from './attract.ts';
 import {raceFrame} from './race.ts';
 import type {RacePhase} from './race.ts';
 import {sceneForRacer} from './scenes/index.ts';
@@ -226,8 +227,12 @@ function ceremonyScreen() {
  </section>`;
 }
 
+function syncSound(){audio.setEnabled(!state.preferences.muted&&!document.hidden);}
+
 function render(focus=true, returnFocus?: 'standings'|'ceremony'){
- player.cancel();attract.cancel();audio.stop();audio.setEnabled(!state.preferences.muted);
+ player.cancel();attract.cancel();audio.stopEffects();syncSound();
+ const racing=state.screen==='intro'||state.screen==='countdown'||state.screen==='scene';
+ audio.setMusic(state.screen==='title'?titleMusic:racing?raceMusic:undefined);
  let html:string;
  if(state.screen==='title'){
   html='<section class="arcade-title"><div class="attract-window"><div class="arcade-marquee"><span>WORLD GRAND PRIX</span><span>ROUND 01</span></div>'+circuitArt()+'<div class="attract-strip"><span>● LIVE CIRCUIT</span><strong id="highlight">BANDAR CIRCUIT</strong></div></div><div class="arcade-copy"><h1 aria-label="Faculty Grand Prix">'+brandMark()+'</h1><p class="arcade-kicker">THE ULTIMATE FACULTY RACING CHAMPIONSHIP</p><div class="race-ticket"><span>ROUND 01</span><strong>BANDAR CIRCUIT</strong><span>3 LAPS</span></div>'+button('Press start','start',true)+button('Championship standings','standings')+'</div></section>';
@@ -253,8 +258,9 @@ function startAttract(){
  const root=app.querySelector('.circuit-art')!,highlight=app.querySelector<HTMLElement>('#highlight')!;
  let previous=-1;
  attract.play(elapsed=>{
+  audio.updateMusic();
   const f=attractFrame(elapsed,state.preferences.reducedMotion);paintCircuit(root,f);
-  if(previous!==f.index){highlight.textContent=f.highlight;if(previous>=0&&!document.hidden&&!state.preferences.reducedMotion)audio.play(attractCue(f.index));previous=f.index;}
+  if(previous!==f.index){highlight.textContent=f.highlight;previous=f.index;}
  });
 }
 function startOpening(session:number){
@@ -263,31 +269,40 @@ function startOpening(session:number){
   const frame=sample('opening',elapsed,state.preferences.reducedMotion);
   paintCircuit(root,openingFrame(elapsed,state.preferences.reducedMotion));
   if(last!==frame.beat){beat.textContent=frame.label;progress.forEach((p,i)=>p.classList.toggle('active',i<=frame.beat));last=frame.beat;}
- },cue=>audio.play(cue),()=>dispatch({type:'elapsed',screen:'opening',session}));
+ },playTimedCue,()=>dispatch({type:'elapsed',screen:'opening',session}));
 }
 
 const sharedLaunch: Playback = {duration: 1040, cues: timeline('scene').cues.filter(cue => cue.at === 0)};
 
-function playRaceCue(cue: Cue) {
- if (!document.hidden) audio.play(cue);
+const cueLatenessLimit = 160;
+function playTimedCue(cue: Cue, lateBy: number) {
+ if (!document.hidden && lateBy <= cueLatenessLimit) audio.play(cue);
 }
 
-function startCutscene(scene: AnimatedScene, complete: () => void) {
+function startCutscene(scene: AnimatedScene, complete: () => void, scoreBreak?: RacerScene['scoreBreak']) {
  const feed = app.querySelector('.race-feed')!;
  feed.innerHTML = scene.art();
  const commentary = app.querySelector('#race-commentary')!;
  const paint = scenePainter(feed.querySelector('svg')!);
+ const breakAt = scoreBreak ? scene.beats[scoreBreak.beat].at : Infinity;
+ let scoreEnded = false;
  player.play(scene, elapsed => {
+  if (!scoreEnded && elapsed >= breakAt) {
+   scoreEnded = true;
+   audio.setMusic(undefined);
+   if (scoreBreak?.scratch !== false && elapsed - breakAt <= cueLatenessLimit) audio.playPhrase(recordScratch);
+  }
+  audio.updateMusic();
   const frame = sampleScene(scene, elapsed, state.preferences.reducedMotion);
   paint(frame);
   if (commentary.textContent !== frame.label) commentary.textContent = frame.label;
- }, playRaceCue, complete);
+ }, playTimedCue, complete);
 }
 
 function startRacerScene(scene: RacerScene, session: number) {
- audio.stop();
+ audio.stopEffects();
  app.querySelector('.race-heading h1')!.textContent = scene.location;
- startCutscene(scene, () => dispatch({type: 'elapsed', screen: 'scene', session}));
+ startCutscene(scene, () => dispatch({type: 'elapsed', screen: 'scene', session}), scene.scoreBreak);
 }
 
 function startPhase(phase: RacePhase, session: number) {
@@ -307,6 +322,7 @@ function startPhase(phase: RacePhase, session: number) {
  let lastSignal: string | null | undefined;
 
  player.play(scene ? sharedLaunch : phase, elapsed => {
+  audio.updateMusic();
   const frame = raceFrame(phase, elapsed, state.preferences.reducedMotion);
   paintCircuit(root, frame.circuit);
   if (commentary.textContent !== frame.commentary) commentary.textContent = frame.commentary;
@@ -316,7 +332,7 @@ function startPhase(phase: RacePhase, session: number) {
    signal.textContent = frame.signal;
    lastSignal = frame.signal;
   }
- }, playRaceCue, () => {
+ }, playTimedCue, () => {
   if (scene) startRacerScene(scene, session);
   else dispatch({type: 'elapsed', screen: phase, session});
  });
@@ -326,20 +342,33 @@ function updateSelection(){
  app.querySelector('.racer-details')!.innerHTML=profile();
 }
 function updatePreferences(){
- writePreferences(storage(),state.preferences);audio.setEnabled(!state.preferences.muted);
+ writePreferences(storage(),state.preferences);syncSound();
  const cabinet=app.querySelector<HTMLElement>('.cabinet')!;cabinet.dataset.crt=String(state.preferences.crt);cabinet.dataset.reduced=String(state.preferences.reducedMotion);
  const texts={muted:'Sound: '+(state.preferences.muted?'Off':'On'),reducedMotion:'Motion: '+(state.preferences.reducedMotion?'Reduced':'Full'),crt:'CRT: '+(state.preferences.crt?'On':'Off')};
  for(const b of app.querySelectorAll<HTMLButtonElement>('[data-pref]')){const key=b.dataset.pref as keyof Preferences;b.textContent=texts[key];b.setAttribute('aria-pressed',String(state.preferences[key]));}
 }
 function dispatch(event:Event){
  const old=state;state=reduce(state,event);if(state===old)return;
- if(event.type==='select'){updateSelection();return;}
+ if(event.type==='select'){
+  updateSelection();
+  if(!state.preferences.muted){
+   const selected=state;
+   void audio.unlock().then(()=>{if(state===selected)audio.play(selectionTick);});
+  }
+  return;
+ }
  if(event.type==='preference'){updatePreferences();return;}
- if(event.type==='elapsed'&&state.screen==='result')writeEnding(storage(),state.racerId);
+ const finished=event.type==='elapsed'&&state.screen==='result';
+ if(finished)writeEnding(storage(),state.racerId);
  if(event.type==='standings')state={...state,endings:savedEndings()};
  const preferred=event.type==='elapsed'&&document.activeElement instanceof HTMLElement?document.activeElement.dataset.pref:undefined;
  const returnFocus=event.type==='back'?(old.screen==='standings'?'standings':old.screen==='ceremony'?'ceremony':undefined):undefined;
  render(true,returnFocus);
+ if(event.type==='confirm')audio.playPhrase(confirmRacer);
+ if(finished){
+  const ending=sceneForRacer(state.racerId)?.outcome;
+  if(ending)audio.playPhrase(resultJingle(ending.code));
+ }
  if(preferred)app.querySelector<HTMLElement>('[data-pref="'+preferred+'"]')?.focus({preventScroll:true});
 }
 app.addEventListener('click',e=>{
@@ -355,7 +384,7 @@ app.addEventListener('keydown',e=>{
  if(state.screen!=='select'||!(e.target instanceof HTMLElement)||!e.target.closest('[data-racer]'))return;
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const id=moveSelection(state.racerId,e.key);dispatch({type:'select',id});app.querySelector<HTMLElement>('[data-racer="'+id+'"]')?.focus({preventScroll:true});}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop();});
+document.addEventListener('visibilitychange',syncSound);
 window.addEventListener('pagehide',()=>{player.cancel();attract.cancel();audio.dispose();});
 window.addEventListener('pageshow',e=>{if(e.persisted){state=initialState(readPreferences(storage(),systemReducedMotion()),savedEndings());render();}});
 render(false);

@@ -74,6 +74,7 @@ function navigation(): string {
 
 export const naomiScene: RacerScene = {
   id: 'naomi',
+  scoreBreak: {beat: 2},
   location: 'RACE CONTROL',
   duration: 17100,
   outcome: {code: 'DNS', detail: 'Currently on another continent.'},

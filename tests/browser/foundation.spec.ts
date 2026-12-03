@@ -213,13 +213,30 @@ test('race audio opts in, mutes both source types and stops on cancellation', as
    await resume.call(this);
    probe.running = this.state === 'running';
   };
+  const crowdFilters = new WeakSet<BiquadFilterNode>();
+  const createFilter = AudioContext.prototype.createBiquadFilter;
+  AudioContext.prototype.createBiquadFilter = function () {
+   const filter = createFilter.call(this);
+   const setFrequency = filter.frequency.setValueAtTime.bind(filter.frequency);
+   filter.frequency.setValueAtTime = (value, when) => {
+    if (value === 1250) crowdFilters.add(filter);
+    return setFrequency(value, when);
+   };
+   return filter;
+  };
   const createBufferSource = AudioContext.prototype.createBufferSource;
   AudioContext.prototype.createBufferSource = function () {
-   probe.crowd++;
    const buffer = createBufferSource.call(this);
+   let crowd = false;
+   const connect = buffer.connect.bind(buffer);
+   buffer.connect = ((destination: BiquadFilterNode, ...args: number[]) => {
+    crowd = crowdFilters.has(destination);
+    if (crowd) probe.crowd++;
+    return Reflect.apply(connect, buffer, [destination, ...args]);
+   }) as typeof buffer.connect;
    const stop = buffer.stop.bind(buffer);
    buffer.stop = (when?: number) => {
-    if (when === undefined) probe.stoppedCrowd++;
+    if (when === undefined && crowd) probe.stoppedCrowd++;
     stop(when);
    };
    return buffer;
@@ -230,8 +247,14 @@ test('race audio opts in, mutes both source types and stops on cancellation', as
    const oscillator = createOscillator.call(this);
    const start = oscillator.start.bind(oscillator);
    const stop = oscillator.stop.bind(oscillator);
+   const setFrequency = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
+   let engine = false;
+   oscillator.frequency.setValueAtTime = (value, when) => {
+    engine = value === 82 || value === 92;
+    return setFrequency(value, when);
+   };
    oscillator.start = (when?: number) => {
-    if (oscillator.type === 'sawtooth') probe.engines++;
+    if (engine && oscillator.type === 'sawtooth') probe.engines++;
     start(when);
    };
    oscillator.stop = (when?: number) => {

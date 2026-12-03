@@ -135,6 +135,7 @@ function table(): string {
 
 export const millieSyazaScene: RacerScene = {
   id: 'millie-syaza',
+  scoreBreak: {beat: 0},
   location: 'CIRCUIT FEED',
   duration: 16350,
   outcome: {code: 'DNS', detail: 'Unscheduled extended pit stop.'},

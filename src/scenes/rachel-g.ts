@@ -77,6 +77,7 @@ const shockwave = '<path d="M-29 0H29M-51 8H49M-37 16H33" stroke="#f9d4ce" strok
 
 export const rachelGScene: RacerScene = {
   id: 'rachel-g',
+  scoreBreak: {beat: 2, scratch: false},
   location: 'STARTING GRID',
   startsBeforeCountdown: true,
   duration: 15400,
