@@ -32,3 +32,8 @@
 
 - Paul A's wagon, roof cargo and suspension, Rachel B's service bay and parts desk, and Chris's cockpit, spectacles, map and passenger view are hand-authored logical-pixel SVG layers. The scenes reuse the original circuit, car geometry and accepted portraits where applicable.
 - The scene sources under `src/scenes` provide the timing, poses and synthesized cues. Chris's cockpit applies an SVG filter to the circuit view.
+
+## PR06 individual scenes
+
+- Ed's inflatable costume and door, Kaifa's garden and reading nook, and the pit camera and café for Millie and Syaza use original hand-authored logical-pixel SVG. Kaifa's reader uses her accepted portrait. Separate masks isolate each racer from the accepted shared portrait for the security footage and café.
+- The scene sources define the camera movement, held poses and original synthesized sounds, including the costume squeak, phone alerts and birdsong.

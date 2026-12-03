@@ -68,6 +68,30 @@ const stories: readonly Story[] = [
     after: [['track-art', 'filter', 'none'], ['passenger', 'opacity', '1']],
     captures: ['33-chris-blurred-map', '34-chris-passenger', '35-chris-result'],
   },
+  {
+    id: 'ed', name: 'Ed', code: 'DNS', detail: 'Incompatible driver dimensions.',
+    actionAt: 10810, actionShot: '4', motion: 'costume', effect: 'caught-tail',
+    punchAt: 14810, punch: 'escaping-air', punchShot: '5', caption: 'That sounds like a slow puncture.',
+    punchAttribute: 'opacity', before: [['caught-tail', 'opacity', '0']],
+    after: [['caught-tail', 'opacity', '1'], ['tail', 'opacity', '0']],
+    captures: ['36-ed-tail-trapped', '37-ed-deflated', '38-ed-result'],
+  },
+  {
+    id: 'kaifa', name: 'Kaifa', code: 'DNS', detail: 'Currently unavailable. Deliberately.',
+    actionAt: 9470, actionShot: '3', motion: 'camera', effect: 'phone-alert',
+    punchAt: 13760, punch: 'birds', punchShot: '5', caption: 'And now, just birdsong.',
+    punchAttribute: 'opacity', before: [['phone-screen', 'opacity', '0'], ['birds', 'opacity', '0']],
+    after: [['phone-screen', 'opacity', '0'], ['phone-alert', 'opacity', '0'], ['birds', 'opacity', '1']],
+    captures: ['39-kaifa-notification', '40-kaifa-birdsong', '41-kaifa-result'],
+  },
+  {
+    id: 'millie-syaza', name: 'Millie & Syaza', code: 'DNS', detail: 'Unscheduled extended pit stop.',
+    actionAt: 6030, actionShot: '2', motion: 'millie-sneak', effect: 'camera-recording',
+    punchAt: 14310, punch: 'race-alert', punchShot: '4', caption: 'The race can wait. Two more, please.',
+    punchAttribute: 'opacity', before: [['empty-grid', 'display', 'inline'], ['cafe', 'display', 'none']],
+    after: [['security-camera', 'display', 'none'], ['race-alert', 'opacity', '1'], ['next-round', 'opacity', '1']],
+    captures: ['42-duo-pit-exit', '43-duo-second-round', '44-duo-result'],
+  },
 ];
 
 async function checkLayers(stage: Locator, checks: readonly LayerCheck[] = []) {
@@ -193,4 +217,33 @@ test('reduced-motion cockpit holds the shot and leaves the controls clear', asyn
   await checkLayers(stage, [['track-art', 'filter', 'none'], ['passenger', 'opacity', '1']]);
   await page.clock.runFor(4000);
   await expect(page.getByText('Driver required.')).toBeVisible();
+});
+
+test('the garden holds reduced-motion shots and still silences the race notification', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await choose(page, 'Kaifa');
+  await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
+  await launch(page);
+  await page.clock.runFor(4600);
+  const stage = page.locator('[data-cutscene="kaifa"]');
+  await expect(stage).toHaveAttribute('data-shot', '1');
+  await checkLayers(stage, [['camera', 'transform', 'translate(-384 0)']]);
+  const fountain = stage.locator('[data-part="fountain"]');
+  const held = await fountain.getAttribute('transform');
+  await page.clock.runFor(530);
+  await expect(fountain).toHaveAttribute('transform', held!);
+
+  await page.clock.runFor(5560);
+  await expect(stage).toHaveAttribute('data-shot', '3');
+  await checkLayers(stage, [['camera', 'transform', 'translate(-768 0)']]);
+  expect(Number(await stage.locator('[data-part="phone-screen"]').getAttribute('opacity'))).toBeGreaterThan(.5);
+
+  await page.clock.runFor(2800);
+  await expect(stage).toHaveAttribute('data-shot', '5');
+  await checkLayers(stage, [['phone-screen', 'opacity', '0'], ['birds', 'opacity', '1']]);
+  await noOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', {name: 'Kaifa', exact: true})).toBeFocused();
+  await page.clock.runFor(18000);
+  await expect(page.locator('[data-cutscene], .finish-status')).toHaveCount(0);
 });

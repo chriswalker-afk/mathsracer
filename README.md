@@ -36,6 +36,10 @@ The first three racers with individual stories each get an animated cutscene and
 
 Three more individual scenes follow the shared launch, with an overloaded expedition wagon, a delayed parts order and a passenger-seat reveal. See the [PR05 scenes and acceptance criteria](docs/PR05.md).
 
+## PR06 — Ed, Kaifa, and Millie and Syaza
+
+The next set adds an inflatable T. rex, a quiet garden, and an extended coffee stop. See the [PR06 scenes and acceptance criteria](docs/PR06.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -51,6 +55,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR06
+## Next step — PR07
 
-Build the individual animated scenes for Ed, Kaifa, and Millie and Syaza.
+Build the individual animated scenes for Naomi, Paul G and Jances.

@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 26 inherited captures and nine PR05 captures at each viewport. Verify dimensions and checksums and inspect all 35 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 35 inherited captures and nine PR06 captures at each viewport. Verify dimensions and checksums and inspect all 44 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -39,3 +39,9 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Run 36 unit tests and 90 browser journeys. Verify the progressive suspension and final load, the falling part and delayed order, and the blurred cockpit and passenger reveal. Confirm that each result carries the matching portrait and outcome.
 - Check that the blur stays in the circuit feed, the reduced-motion scenes show readable held poses, and the audio and timeline still stop when play is cancelled.
 - Review all 175 original captures at the exact PR head, including each new action, punchline and result at every supported size.
+
+## PR06 additional gates
+
+- Run 39 unit tests and 110 browser journeys. Verify Ed's three attempts, the trapped tail and deflation, Kaifa's garden pan and switch from notifications to birdsong, and the duo's escape and second coffee order.
+- Check that the three scenes keep their DNS results and matching portraits, with Millie and Syaza as one roster entry. Confirm the camera and prop motion stay inside the feed and that reduced motion holds each story beat.
+- Review all 220 originals at the exact PR head. Include the action, punchline and result for each scene at every supported size.

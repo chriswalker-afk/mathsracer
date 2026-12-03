@@ -5,11 +5,14 @@ import { ScenePlayer } from '../../src/timeline.ts';
 import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
-const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris'].map(id => sceneForRacer(id)!);
+const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza']
+  .map(id => sceneForRacer(id)!);
 
-test('the six authored endings are keyed by stable roster IDs', () => {
-  assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id), ['chris', 'asaf', 'adey', 'paul-a', 'phil', 'rachel-b']);
-  assert.deepEqual(scenes.map(scene => scene.outcome.code), ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS']);
+test('the nine authored endings are keyed by stable roster IDs', () => {
+  assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id),
+    ['chris', 'asaf', 'adey', 'ed', 'kaifa', 'paul-a', 'phil', 'rachel-b', 'millie-syaza']);
+  assert.deepEqual(scenes.map(scene => scene.outcome.code),
+    ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -111,6 +114,56 @@ test('Chris changes glasses and unfolds the map before the view cuts to the pass
   assert.equal(reveal['walking-chris'].opacity, 0);
   assert.equal(reveal['track-art'].filter, 'none');
   assert.equal(reveal.cockpit.display, 'none');
+});
+
+test('Ed tries three orientations and the costume deflates after the tail catches', () => {
+  const scene = sceneForRacer('ed')!;
+  const opening = sampleScene(scene, 1500).layers;
+  const headFirst = sampleScene(scene, 4050).layers;
+  const backwards = sampleScene(scene, 6310).layers;
+  const sideways = sampleScene(scene, 8570).layers;
+  const trapped = sampleScene(scene, 10890).layers;
+  const deflated = sampleScene(scene, 14740).layers;
+  assert.notEqual(opening.costume.transform, headFirst.costume.transform);
+  assert.match(String(backwards.costume.transform), /scale\(-1 1\)/);
+  assert.match(String(sideways.costume.transform), /scale\(0\.57 1\)/);
+  assert.equal(headFirst['caught-tail'].opacity, 0);
+  assert.equal(trapped['caught-tail'].opacity, 1);
+  assert.equal(trapped['escaping-air'].opacity, 0);
+  assert.match(String(deflated.costume.transform), / 0\.25\)$/);
+  assert.ok(Number(deflated['escaping-air'].opacity) > .9);
+  assert.ok(scene.cues.some(cue => cue.at === 11920 && cue.duration > 2 && cue.sweepTo! < cue.tone));
+});
+
+test('Kaifa passes through the garden and the birds arrive after the phone is off', () => {
+  const scene = sceneForRacer('kaifa')!;
+  assert.equal(sampleScene(scene, 1000).layers.camera.transform, 'translate(0 0)');
+  assert.equal(sampleScene(scene, 3930).layers.camera.transform, 'translate(-384 0)');
+  assert.equal(sampleScene(scene, 7190).layers.camera.transform, 'translate(-768 0)');
+  assert.ok(Number(sampleScene(scene, 9540).layers['phone-screen'].opacity) > .5);
+  const off = sampleScene(scene, 11660).layers;
+  assert.equal(off['phone-screen'].opacity, 0);
+  assert.equal(off.birds.opacity, 0);
+  assert.equal(sampleScene(scene, 13770).layers.birds.opacity, 1);
+  assert.ok(scene.cues.filter(cue => cue.at >= 12100).every(cue => cue.wave === 'sine'));
+});
+
+test('both racers move independently on camera and the alert arrives with their second order', () => {
+  const scene = sceneForRacer('millie-syaza')!;
+  const opening = sampleScene(scene, 900).layers;
+  const lookout = sampleScene(scene, 3330).layers;
+  const exit = sampleScene(scene, 6100).layers;
+  const coffee = sampleScene(scene, 9750).layers;
+  const ordered = sampleScene(scene, 14310).layers;
+  assert.equal(opening['empty-grid'].display, 'inline');
+  assert.equal(exit['security-camera'].display, 'inline');
+  assert.notEqual(lookout['millie-sneak'].transform, exit['millie-sneak'].transform);
+  assert.notEqual(lookout['syaza-sneak'].transform, exit['syaza-sneak'].transform);
+  assert.notEqual(exit['millie-sneak'].transform, exit['syaza-sneak'].transform);
+  assert.equal(coffee.cafe.display, 'inline');
+  assert.equal(coffee['race-alert'].opacity, 0);
+  assert.equal(ordered['race-alert'].opacity, 1);
+  assert.equal(ordered['next-round'].opacity, 1);
 });
 
 test('the shared clock can hand off to a scene, cancel it and replay once', () => {
