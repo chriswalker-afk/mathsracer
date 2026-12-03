@@ -1,6 +1,6 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { driver, ease, laneDashes, openTrack, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { driver, ease, laneDashes, openTrack, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 const colour = racerById('rachel-g').color;
@@ -45,17 +45,20 @@ export function podiumTrophy(): string {
 
 export function rachelGPodiumPose(): string {
   return path('M-19 1H19L23 5H-23Z', '#233051') +
-    path('M-14-24H14L12-7H16V0H2V-8H-2V0H-17V-7H-13Z', '#263050') +
-    part('shoulders', path('M-18-43L-11-49H11L20-40 16-20H-16Z', '#442a5b') +
-      path('M-15-42L-9-46H10L16-39 12-22H-12Z', colour) +
-      path('M-13-37H-8V-33H-13ZM-7-41H-2V-37H-7ZM7-42H12V-37H7ZM2-36H7V-32H2Z', '#f5edd2') +
-      rect(-1, -34, 3, 11, '#f09abb') +
+    path('M-14-24H14L12-7H16V0H2V-8H-2V0H-17V-7H-13Z', '#242a46') +
+    path('M-12-20H-7V-6H-11ZM6-20H11L9-7H5Z', '#566481') +
+    path('M-16-4H-4V-1H-16ZM4-4H15V-1H4Z', '#d7c7ce') +
+    part('shoulders', path('M-19-44L-11-51H11L20-42 16-20H-16Z', '#422844') +
+      path('M-16-43L-9-48H10L16-41 12-22H-12Z', colour) +
+      path('M-16-41H-7V-37H-2V-32H-15ZM7-44H14V-41H18V-35H7Z', '#492a55') +
+      path('M-14-41H-9V-37H-14ZM-9-37H-4V-33H-9ZM9-43H13V-39H9ZM13-39H17V-36H13Z', '#ffedda') +
+      path('M-9-28H-5V-25H-9ZM-1-44H2V-27H-1Z', '#f7bfd2') +
       place(part('shrug-arm', path('M-2-5H7L9 9 5 17H-10L-14 10H-3Z', '#563462') +
         path('M-2-3H4L7 9 4 14H-9L-11 10H0Z', colour) +
         rect(-15, 8, 8, 5, '#e9ad80')), 'translate(-15 -36)') +
       path('M14-37H22L27-24H36V-17H23L16-26Z', '#b83580') +
       rect(31, -24, 7, 7, '#e9ad80')) +
-    part('champion-face', portraitSprite('rachel-g', -31, -99, 62, 60));
+    part('champion-face', sceneHead('rachel-g', -18, -82, 36));
 }
 
 function podium(): string {
@@ -114,7 +117,7 @@ export const rachelGScene: RacerScene = {
     part('red-rival', raceCar('#e85051', '#ffa674', '#9c3046', '01')) +
     part('gold-rival', raceCar('#dea83a', '#ffe68b', '#a6652e', '03')) +
     part('parked-car', parkedCar()) + part('pace-lines', paceLines) +
-    part('runner', driver('rachel-g', colour)) + part('timing-board', timingBoard())) + part('podium', podium())),
+    part('runner', driver('rachel-g-side', colour, {running: true})) + part('timing-board', timingBoard())) + part('podium', podium())),
   layers: time => {
     const door = ease(time, 220, 600) * (1 - ease(time, 1370, 2070));
     const exit = ease(time, 320, 1560);
@@ -124,7 +127,8 @@ export const rachelGScene: RacerScene = {
     const pace = ease(time, 2460, 3020) * (1 - ease(time, 6940, 7570));
     const stride = Math.sin((time - 2460) / 68) * pace;
     const runnerX = 108 + 43 * exit + 109 * chase + 50 * coast;
-    const runnerY = 166 + 28 * exit - 7 * Math.abs(stride);
+    const lift = 7 * Math.abs(stride);
+    const runnerY = 166 + 28 * exit - lift;
     const timing = ease(time, 6600, 6930);
     const record = ease(time, 6840, 7220);
     const winner = time >= 8750;
@@ -138,10 +142,13 @@ export const rachelGScene: RacerScene = {
       'parked-car': {transform: `${translate(32 - 153 * chase, 145)} scale(1.29)`},
       'door-gap': {opacity: door},
       'open-door': {transform: `rotate(${Math.round(38 * door)} 34 19)`, opacity: door},
-      runner: {transform: `${translate(runnerX, runnerY)} rotate(${Math.round(12 * pace)}) scale(1.12)`, opacity: ease(time, 380, 1050)},
+      runner: {transform: `${translate(runnerX, runnerY)} scale(1.12)`, opacity: ease(time, 380, 1050)},
+      'driver-pose': {transform: `rotate(${Math.round(11 * pace)})`},
+      'driver-shadow': {transform: translate(0, lift / 1.12)},
       'leg-left': {transform: `rotate(${Math.round(59 * stride)})`},
       'leg-right': {transform: `rotate(${Math.round(-59 * stride)})`},
       'driver-arm': {transform: `rotate(${Math.round(-26 * pace - 61 * stride)})`},
+      'driver-far-arm': {transform: `rotate(${Math.round(-24 * pace - 54 * stride)})`},
       'pace-lines': {transform: translate(runnerX, 150), opacity: .74 * pace},
       'timing-board': {transform: translate(0, -15 * (1 - timing)), opacity: timing},
       'pending-time': {opacity: 1 - record},
@@ -149,7 +156,7 @@ export const rachelGScene: RacerScene = {
       podium: {display: winner ? 'inline' : 'none'},
       champion: {transform: translate(179, 158)},
       shoulders: {transform: translate(0, -5 * shrug)},
-      'champion-face': {transform: `${translate(0, -3 * shrug)} rotate(${Math.round(-6 * shrug)} 0 -56)`},
+      'champion-face': {transform: `${translate(0, -4 * shrug)} rotate(${Math.round(-6 * shrug)} 0 -49)`},
       'shrug-arm': {transform: `rotate(${Math.round(66 * shrug)})`},
       trophy: {transform: `${translate(231 + 4 * shrug, 128 - 5 * shrug)} rotate(${Math.round(6 * shrug)})`, opacity: winner ? 1 : 0},
       'trophy-glint': {opacity: .55 + .29 * Math.sin(time / 1090)},

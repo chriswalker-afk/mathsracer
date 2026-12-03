@@ -18,6 +18,7 @@ interface Story {
   punchAttribute?: string;
   caption: string;
   captures: readonly [string, string, string];
+  sprites?: readonly string[];
   before?: readonly LayerCheck[];
   after: readonly LayerCheck[];
 }
@@ -32,6 +33,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'asaf', name: 'Asaf', code: 'DNF', detail: 'Vehicle reclassified as an aquarium.',
+    sprites: ['asaf'],
     actionAt: 4130, actionShot: '1', motion: 'door', effect: 'wave',
     punchAt: 10490, punch: 'gecko-driver', punchShot: '3', caption: 'The new driver found the horn.',
     after: [['horn', 'opacity', '1']],
@@ -39,6 +41,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'phil', name: 'Phil', code: 'DNS', detail: 'Estimated arrival: eventually.',
+    sprites: ['phil'],
     actionAt: 6930, actionShot: '1', motion: 'minute-hand', effect: 'night',
     punchAt: 11790, punch: 'caretaker', punchShot: '3', caption: 'And that’s the lights off.',
     after: [['blackout', 'opacity', '0.29']],
@@ -46,6 +49,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'paul-a', name: 'Paul A', code: 'DNF', detail: 'Power-to-weight ratio approaching zero.',
+    sprites: ['paul-a'],
     actionAt: 7950, actionShot: '2', motion: 'wagon', effect: 'exhaust',
     punchAt: 11690, punch: 'last-rucksack', punchShot: '3', caption: 'He remembered one more rucksack.',
     before: [['last-rucksack', 'opacity', '0']],
@@ -54,6 +58,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'rachel-b', name: 'Rachel B', code: 'DNS', detail: 'Estimated start date: 4–6 months.',
+    sprites: ['rachel-b'],
     actionAt: 9200, actionShot: '3', motion: 'beard', effect: 'corner-web',
     punchAt: 11640, punch: 'delay-alert', punchShot: '4', punchAttribute: 'opacity', caption: 'Your order has been delayed.',
     before: [['component', 'opacity', '0'], ['delay-alert', 'opacity', '0']],
@@ -62,6 +67,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'chris', name: 'Chris', code: 'DNS', detail: 'Driver required.',
+    sprites: ['chris', 'chris-side'],
     actionAt: 6760, actionShot: '2', motion: 'road-map', effect: 'road-map',
     punchAt: 12060, punch: 'passenger', punchShot: '4', caption: 'Chris is waiting for a driver.',
     before: [['track-art', 'filter', 'url(#chris-vision)'], ['passenger', 'opacity', '0']],
@@ -78,6 +84,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'kaifa', name: 'Kaifa', code: 'DNS', detail: 'Currently unavailable. Deliberately.',
+    sprites: ['kaifa'],
     actionAt: 9470, actionShot: '3', motion: 'camera', effect: 'phone-alert',
     punchAt: 13760, punch: 'birds', punchShot: '5', caption: 'And now, just birdsong.',
     punchAttribute: 'opacity', before: [['phone-screen', 'opacity', '0'], ['birds', 'opacity', '0']],
@@ -86,6 +93,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'millie-syaza', name: 'Millie & Syaza', code: 'DNS', detail: 'Unscheduled extended pit stop.',
+    sprites: ['millie-side', 'syaza-side', 'millie', 'syaza'],
     actionAt: 6030, actionShot: '2', motion: 'millie-sneak', effect: 'camera-recording',
     punchAt: 14310, punch: 'race-alert', punchShot: '4', caption: 'The race can wait. Two more, please.',
     punchAttribute: 'opacity', before: [['empty-grid', 'display', 'inline'], ['cafe', 'display', 'none']],
@@ -94,6 +102,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'naomi', name: 'Naomi', code: 'DNS', detail: 'Currently on another continent.',
+    sprites: ['naomi'],
     actionAt: 6520, actionShot: '2', motion: 'plane', effect: 'plane',
     punchAt: 15680, punch: 'no-route', punchShot: '5', caption: 'There’s no driving route from here.',
     punchAttribute: 'opacity', before: [['map', 'opacity', '0'], ['no-route', 'opacity', '0']],
@@ -102,6 +111,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'paul-g', name: 'Paul G', code: 'DNS', detail: 'Sauce exclusion zone established.',
+    sprites: ['paul-g'],
     actionAt: 10360, actionShot: '4', motion: 'bottle', effect: 'spill',
     punchAt: 14860, punch: 'barrier', punchShot: '5', caption: 'Paul is staying outside the sauce zone.',
     punchAttribute: 'opacity', before: [['barrier', 'opacity', '0'], ['spill', 'opacity', '0']],
@@ -110,6 +120,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'jances', name: 'Jances', code: 'DNS', detail: 'Theoretical race completed. Practical race pending.',
+    sprites: ['jances'],
     actionAt: 5520, actionShot: '2', motion: 'grid-call', effect: 'grid-call',
     punchAt: 14570, punch: 'motion-equation', punchShot: '4', caption: 'The race has equations of motion.',
     punchAttribute: 'opacity', before: [['classroom', 'display', 'none'], ['motion-equation', 'opacity', '0']],
@@ -118,6 +129,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'rachel-g', name: 'Rachel G', code: '1ST PLACE', detail: 'Won the race on foot.',
+    sprites: ['rachel-g-side', 'rachel-g'],
     actionAt: 4830, actionShot: '2', motion: 'runner', effect: 'pace-lines',
     punchAt: 10150, punch: 'trophy', punchShot: '4', caption: 'Rachel G wins on foot.',
     punchAttribute: 'opacity', before: [['runner', 'opacity', '0'], ['finish-line', 'opacity', '0'], ['podium', 'display', 'none']],
@@ -134,6 +146,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'rachel-n', name: 'Rachel N', code: 'DNS', detail: 'More important things to do.',
+    sprites: ['rachel-n'],
     actionAt: 9380, actionShot: '3', motion: 'lesson-desk', effect: 'classroom',
     punchAt: 15300, punch: 'traffic-assessment', punchShot: '5', caption: 'Green. They’ve got it.',
     punchAttribute: 'opacity', before: [['classroom', 'opacity', '0'], ['traffic-assessment', 'opacity', '0']],
@@ -142,6 +155,7 @@ const stories: readonly Story[] = [
   },
   {
     id: 'stephen', name: 'Stephen', code: 'DNF', detail: 'Car fell apart on lap one.',
+    sprites: ['stephen-side'],
     actionAt: 4780, actionShot: '3', motion: 'bonnet', effect: 'rust-flakes',
     punchAt: 10120, punch: 'stephen', punchShot: '5', caption: 'The car is in pieces. Stephen is out.',
     punchAttribute: 'opacity', before: [['wing', 'data-detached', 'false'], ['front-wheel', 'data-detached', 'false']],
@@ -190,6 +204,14 @@ for (const story of stories) {
 
     const stage = page.locator(`[data-cutscene="${story.id}"]`);
     await expect(stage).toHaveAttribute('data-shot', '0');
+    await expect(page.locator('.broadcast-portrait img')).toHaveAttribute('src', portrait!);
+    const sprites = await stage.locator('image').evaluateAll(images => Promise.all(images.map(async image => {
+      const raster = new Image();
+      raster.src = image.getAttribute('href')!;
+      await raster.decode();
+      return [image.getAttribute('data-sprite'), raster.naturalWidth, raster.naturalHeight];
+    })));
+    expect(sprites).toEqual((story.sprites ?? []).map(id => [id, 24, 24]));
     const motion = stage.locator(`[data-part="${story.motion}"]`);
     const punchline = stage.locator(`[data-part="${story.punch}"]`);
     const punchAttribute = story.punchAttribute ?? 'transform';
@@ -204,7 +226,14 @@ for (const story of stories) {
     expect(Number(await stage.locator(`[data-part="${story.effect}"]`).getAttribute('opacity'))).toBeGreaterThan(.12);
     await evidence(page, info.project.name, story.captures[0]);
 
-    await page.clock.runFor(story.punchAt - story.actionAt);
+    let elapsed = story.actionAt;
+    if (story.id === 'naomi') {
+      elapsed = 9900;
+      await page.clock.runFor(elapsed - story.actionAt);
+      await expect(stage.locator('[data-part="postcard"]')).toHaveAttribute('opacity', '1');
+      await evidence(page, info.project.name, '75-naomi-postcard');
+    }
+    await page.clock.runFor(story.punchAt - elapsed);
     await expect(stage).toHaveAttribute('data-shot', story.punchShot);
     await expect(page.locator('#race-commentary')).toHaveText(story.caption);
     await expect(punchline).not.toHaveAttribute(punchAttribute, offstage!);

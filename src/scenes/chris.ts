@@ -1,6 +1,6 @@
 import { circuitBackdrop, path, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { driver, ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { driver, ease, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 function steeringWheel(colour: string, rim: string): string {
@@ -60,7 +60,10 @@ function parkedCar(): string {
     path('M130 132H151L155 146H126ZM209 132H233L237 146H205Z', '#325c7b') +
     place(steeringWheel('#162541', '#536c7d'), 'translate(147 144) scale(.40)') +
     '<g clip-path="url(#chris-passenger-window)">' +
-    part('passenger', portraitSprite('chris', 209, 112, 35, 35)) + '</g>' +
+    part('passenger', path('M211 147V135L218 130H230L236 136V147Z', '#253d71') +
+      path('M213 146V137L219 132H228L233 137V146Z', '#5278bf') + rect(222, 135, 2, 8, '#c7d9ef') +
+      sceneHead('chris', 213, 115, 22)) + '</g>' +
+    path('M245 119L258 144H254L241 119Z', '#d2e7ed50') +
     path('M90 151H277L292 156V160H77V156Z', '#a4d2f1') +
     rect(81, 160, 40, 13, '#f6e7ac') + rect(249, 160, 40, 13, '#f6e7ac') +
     rect(83, 162, 35, 4, '#fff5d1') + rect(252, 162, 35, 4, '#fff5d1') +
@@ -109,7 +112,7 @@ export const chrisScene: RacerScene = {
       part('cloth', path('M-21-11H5L22-2L11 14H-16L-23 3Z', '#daeede') + rect(-14, -5, 21, 7, '#9dd2cd')) +
       part('road-map', map()) +
       part('map-grip-left', glove) + part('map-grip-right', glove)) +
-    part('curbside', parkedCar() + part('walking-chris', driver('chris', '#436dba')))),
+    part('curbside', parkedCar() + part('walking-chris', driver('chris-side', '#436dba', {facing: 'left'})))),
   layers: time => {
     const outside = time >= 9810;
     const raise = ease(time, 400, 1240);

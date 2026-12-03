@@ -82,7 +82,7 @@ export const ceremonyScene: AnimatedScene = {
       'winner-name': {opacity: reveal},
       'solo-winner': {opacity: reveal},
       'winner-pose': {transform: `${translate(173, 166 + 8 * (1 - reveal))} scale(1.02)`},
-      'champion-face': {transform: `rotate(${Math.round(7 * nod)} 0 -59)`},
+      'champion-face': {transform: `rotate(${Math.round(7 * nod)} 0 -49)`},
       'winner-trophy': {transform: `${translate(225, 135 - 7 * nod)} rotate(${Math.round(5 * nod)}) scale(.8)`},
       'trophy-glint': {opacity: .48 + .3 * Math.sin(time / 635)},
       'confetti-left': {transform: translate(13 * fall, -24 + 112 * fall), opacity: applause},

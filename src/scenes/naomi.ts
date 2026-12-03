@@ -1,6 +1,6 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { ease, part, pixelText, place, portraitSprite, stage, translate } from './art.ts';
+import { ease, part, pixelText, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 const bandar = {x: 151, y: 103};
@@ -52,7 +52,11 @@ function postcard(): string {
     path('M54 138L76 117 96 122 115 107 145 114 161 93 188 105 215 100 227 110V167H54Z', '#68a16e') +
     path('M127 149H158L170 138H194L203 126H227V132H209L199 145H174L162 157H128Z', '#b5bd77') +
     path('M155 125H181L186 119H198V112H217V118H202V125H183L178 133H155Z', '#c7cb91') +
-    portraitSprite('naomi', 58, 90, 88, 77) +
+    path('M63 166V145L72 129 87 120H111L125 128 137 123 143 113H152V126L143 141 131 150V166Z', '#254b57') +
+    path('M67 165V146L76 132 90 123H108L122 131 138 127 145 116H149V125L141 137 127 147V165Z', '#319b8d') +
+    path('M72 143L80 135H85V142H82L77 151ZM97 130H101V164H97ZM108 126H115V132H108Z', '#c2e0bf') +
+    path('M143 114V106H147V110H150V104H154V114L149 119H146Z', '#e5a683') +
+    sceneHead('naomi', 77, 78, 46) +
     rect(239, 34, 1, 136, '#c8b696') +
     rect(283, 39, 45, 35, '#c2ad8b') + rect(286, 42, 39, 29, '#f6d893') +
     path('M286 64L298 51 304 56 311 47 325 63V71H286Z', '#708f91') +

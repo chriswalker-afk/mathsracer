@@ -1,6 +1,6 @@
 import { circuitBackdrop, path, raceCar, rect } from '../arcade-art.ts';
 import { racerById } from '../roster.ts';
-import { ease, part, place, portraitSprite, stage, translate } from './art.ts';
+import { ease, part, place, sceneHead, stage, translate } from './art.ts';
 import type { RacerScene } from './scene.ts';
 
 function gardenTree(x: number, y: number, scale: number): string {
@@ -68,7 +68,9 @@ function reader(): string {
     path('M128 118L145 110H167L184 122 194 146 213 152 222 172H212L194 164H153L136 148Z', '#3d365a') +
     path('M136 122L150 113H166L182 126 188 145 154 151H142Z', '#a264aa') +
     path('M153 145H187L214 157 219 168H207L186 159H155Z', '#5a5477') +
-    portraitSprite('kaifa', 117, 63, 66, 62) +
+    path('M138 111L145 104H163L171 114 165 126H151L142 121Z', '#886294') +
+    path('M144 110H158L164 116 158 121H149Z', '#c597ce') +
+    part('reader-head', sceneHead('kaifa', 127, 76, 43)) +
     part('reading-arm', path('M144 119L154 142 171 146H179V137L163 133 155 118Z', '#b87ac0') +
       rect(167, 137, 11, 8, '#d79472')) +
     path('M159 133L178 129 194 134 215 128 220 132 215 148 193 153 172 147 159 145Z', '#4d465a') +
@@ -157,6 +159,7 @@ export const kaifaScene: RacerScene = {
     return {
       camera: {transform: translate(-camera, 0)},
       fountain: {transform: translate(0, 2 * Math.sin(time / 140))},
+      'reader-head': {transform: `rotate(${Math.round(6 + 5 * page - 9 * sip - 8 * tap)} 150 114)`},
       'reading-arm': {transform: `rotate(${Math.round(-7 * page)} 149 122)`},
       'turning-page': {transform: `translate(193 137) scale(${1 - .64 * page} ${1 + .65 * page}) translate(-193 -137)`, opacity: page},
       'drink-arm': {transform: `rotate(${Math.round(-28 * sip)} 176 122)`},
