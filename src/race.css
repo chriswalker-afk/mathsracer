@@ -245,6 +245,37 @@
   align-items: stretch;
 }
 
+.race-recap {
+  border: 1px solid #83a9f1;
+  background: #111e45;
+  color: #edf4ff;
+  font-size: 14px;
+}
+
+.race-recap summary {
+  min-height: 30px;
+  padding: 5px 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.race-recap summary:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.race-recap p {
+  padding: 0 10px 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .race-results .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 620px) and (orientation: portrait) {
   .race-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -281,15 +312,15 @@
     font-size: clamp(14px, 4.15vw, 21px);
   }
 
-  .race-results .actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .race-screen,
-  .race-results {
+  .race-screen {
     gap: 8px;
+  }
+
+  .race-results {
+    gap: 6px;
   }
 
   .race-layout {
@@ -326,6 +357,11 @@
   }
 
   .finish-copy {
-    padding: 12px;
+    gap: 5px;
+    padding: 9px 12px;
+  }
+
+  .finish-copy h2 {
+    font-size: clamp(22px, 7.5dvh, 32px);
   }
 }

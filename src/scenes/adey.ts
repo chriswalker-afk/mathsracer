@@ -61,6 +61,7 @@ export const adeyScene: RacerScene = {
   scoreBreak: {beat: 0},
   location: 'CAR PARK',
   duration: 12500,
+  recap: 'Adey tries to manoeuvre through a packed car park. He stops with one space left, just in time for a scooter to take it.',
   outcome: {code: 'DNF', detail: 'Still attempting to leave the car park.'},
   beats: [
     {at: 0, still: 1200, label: 'We’ve found Adey in the car park.'},

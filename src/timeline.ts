@@ -96,22 +96,70 @@ function cuesBetween(playback:Playback,previous:number,current:number):readonly 
 }
 export interface Clock { now():number; request(cb:()=>void):number; cancel(id:number):void }
 export class ScenePlayer {
- private handle:number|null=null; private generation=0;
+ private handle: number | undefined;
+ private frame: (() => void) | undefined;
+ private generation = 0;
+ private startedAt = 0;
+ private pausedAt: number | undefined;
  private readonly clock:Clock;
  constructor(clock:Clock){this.clock=clock;}
- cancel(){this.generation++;if(this.handle!==null){this.clock.cancel(this.handle);this.handle=null;}}
+
+ private cancelRequest() {
+  if (this.handle !== undefined) this.clock.cancel(this.handle);
+  this.handle = undefined;
+ }
+
+ private requestFrame() {
+  if (!this.frame || this.pausedAt !== undefined) return;
+  const handle = this.clock.request(() => {
+   if (this.handle !== handle) return;
+   this.handle = undefined;
+   this.frame?.();
+  });
+  this.handle = handle;
+ }
+
+ cancel() {
+  this.generation++;
+  this.cancelRequest();
+  this.frame = undefined;
+  this.pausedAt = undefined;
+ }
+
+ pause() {
+  if (!this.frame || this.pausedAt !== undefined) return false;
+  this.pausedAt = this.clock.now();
+  this.cancelRequest();
+  return true;
+ }
+
+ resume() {
+  if (this.pausedAt === undefined) return false;
+  this.startedAt += this.clock.now() - this.pausedAt;
+  this.pausedAt = undefined;
+  this.requestFrame();
+  return true;
+ }
+
  play(source:Phase|Playback,onFrame:(elapsed:number)=>void,onCue:(cue:Cue,lateBy:number)=>void,onComplete:()=>void){
   const playback=typeof source==='string'?timeline(source):source;
-  this.cancel();const generation=this.generation,start=this.clock.now();let previous=-1;
-  const tick=()=>{
-   if(generation!==this.generation)return;
-   this.handle=null;const elapsed=Math.min(playback.duration,Math.max(previous,0,this.clock.now()-start));
+  this.cancel();
+  const generation = this.generation;
+  this.startedAt = this.clock.now();
+  let previous = -1;
+  this.frame = () => {
+   const elapsed = Math.min(playback.duration, Math.max(previous, 0, this.clock.now() - this.startedAt));
    onFrame(elapsed);if(generation!==this.generation)return;
    for(const cue of cuesBetween(playback,previous,elapsed)){onCue(cue,elapsed-cue.at);if(generation!==this.generation)return;}
    previous=elapsed;
-   if(elapsed>=playback.duration){onComplete();return;}
-   if(generation===this.generation)this.handle=this.clock.request(tick);
+   if (elapsed >= playback.duration) {
+    this.frame = undefined;
+    this.pausedAt = undefined;
+    onComplete();
+    return;
+   }
+   this.requestFrame();
   };
-  tick();
+  this.frame();
  }
 }

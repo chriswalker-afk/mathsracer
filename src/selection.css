@@ -142,7 +142,7 @@
   gap: 6px;
   min-width: 0;
   padding: 8px;
-  background: linear-gradient(90deg, #11113359, #0a1032d9);
+  background: linear-gradient(90deg, #111133b3, #0a1032d9);
 }
 
 .profile-copy h2 {
@@ -243,7 +243,7 @@
 .selection .primary {
   min-width: min(100%, 168px);
   border-color: #ffe264;
-  background: linear-gradient(#d9443d, #a51f3a);
+  background: linear-gradient(#b83039, #a51f3a);
   color: #fff4a8;
   font-family: monospace;
   font-style: italic;
@@ -269,6 +269,12 @@
   0% { transform: translateY(14%) scale(.96); }
   60% { transform: translateY(-3%); }
   100% { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .racer[aria-pressed="true"] .racer-name {
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 620px) and (orientation: portrait) {

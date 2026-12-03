@@ -39,6 +39,34 @@ test('player catches up from frame gaps and completes once',()=>{const f=fake();
 test('cancel, replacement and replay cannot leak frames or callbacks',()=>{const f=fake(),p=new ScenePlayer(f.clock);let completed=0,frames=0;p.play('scene',()=>frames++,()=>{},()=>completed++);const stale=[...f.queue.values()][0];p.cancel();stale();f.step(5000);assert.equal(frames,1);assert.equal(completed,0);p.play('intro',()=>frames++,()=>{},()=>completed++);p.play('countdown',()=>frames++,()=>{},()=>completed++);f.step(3000);assert.equal(completed,1);assert.equal(f.queue.size,0);});
 test('cancel inside frame handler suppresses remaining cues and completion',()=>{const f=fake(),p=new ScenePlayer(f.clock);let cues=0,complete=0;p.play('scene',()=>p.cancel(),()=>cues++,()=>complete++);assert.equal(cues,0);assert.equal(complete,0);assert.equal(f.queue.size,0);});
 
+test('paused playback retains its place and can be cancelled without replaying cues', () => {
+ const {clock, queue, step} = fake();
+ const player = new ScenePlayer(clock);
+ const frames: number[] = [];
+ const cues: number[] = [];
+ let completed = 0;
+ player.play('countdown', elapsed => frames.push(elapsed), cue => cues.push(cue.at), () => completed++);
+ step(500);
+ const staleRequest = [...queue.values()][0];
+ assert.equal(player.pause(), true);
+ step(5000);
+ assert.deepEqual(frames, [0, 500]);
+ assert.deepEqual(cues, [0]);
+ assert.equal(completed, 0);
+ assert.equal(player.resume(), true);
+ staleRequest();
+ step(500);
+ assert.deepEqual(frames, [0, 500, 1000]);
+ assert.deepEqual(cues, [0, 1000]);
+ assert.equal(player.pause(), true);
+ player.cancel();
+ assert.equal(player.resume(), false);
+ step(3000);
+ assert.deepEqual(cues, [0, 1000]);
+ assert.equal(completed, 0);
+ assert.equal(queue.size, 0);
+});
+
 test('data-driven camera hold, cut, interpolation and looping frames',()=>{
  assert.equal(sample('scene',1199).camera,-12);assert.equal(sample('scene',1200).camera,-28);assert.equal(sample('scene',2600).camera,-48);
  assert.equal(sampleTrack({kind:'keys',keys:[{at:0,value:0},{at:200,value:20}]},100),10);

@@ -64,6 +64,7 @@ export const paulScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 13400,
+  recap: 'Paul A loads camping gear onto his racing wagon. The engine strains under the weight, and Paul adds one more rucksack.',
   outcome: {code: 'DNF', detail: 'Power-to-weight ratio approaching zero.'},
   beats: [
     {at: 0, still: 1530, label: 'Paul’s just finishing his packing.'},

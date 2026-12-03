@@ -81,6 +81,7 @@ export const rachelGScene: RacerScene = {
   location: 'STARTING GRID',
   startsBeforeCountdown: true,
   duration: 15400,
+  recap: 'Rachel G’s grid slot is empty. A sonic boom and a four-millisecond lap record reveal she has already raced. She shrugs on the winner’s podium as the grid waits.',
   outcome: {code: '1ST PLACE', detail: 'Race completed before countdown.', lapTime},
   beats: [
     {at: 0, still: 1510, label: 'We’re coming up to Rachel G’s slot.'},

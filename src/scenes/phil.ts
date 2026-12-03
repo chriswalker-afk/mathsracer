@@ -42,6 +42,7 @@ export const philScene: RacerScene = {
   scoreBreak: {beat: 0},
   location: 'STARTING GRID',
   duration: 13700,
+  recap: 'Phil’s grid slot stays empty as the sun sets and the crowd leaves. When Phil finally arrives, a caretaker switches off the circuit lights.',
   outcome: {code: 'DNS', detail: 'Estimated arrival: eventually.'},
   beats: [
     {at: 0, still: 1500, label: 'Phil’s grid slot is still empty.'},

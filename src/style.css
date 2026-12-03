@@ -3,6 +3,71 @@
 @media(max-height:500px) and (orientation:landscape){.cabinet{padding:5px 10px;gap:5px}.logo{font-size:23px}.build-label{font-size:10px}header{padding:2px 0 4px}footer{padding-top:4px}.preferences button{min-height:28px;font-size:11px}h1{font-size:19px}.actions button{min-height:32px;padding:3px 9px;font-size:12px}.title-screen{gap:14px}.title-copy{gap:7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 
+.visually-hidden {
+ position: absolute;
+ inset-block-start: 0;
+ inset-inline-start: 0;
+ width: 1px;
+ height: 1px;
+ margin: -1px;
+ padding: 0;
+ overflow: hidden;
+ clip-path: inset(50%);
+ white-space: nowrap;
+ border: 0;
+}
+
+.playback-actions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+}
+
+.preferences button {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+}
+
+.switch-track {
+ display: flex;
+ flex: 0 0 24px;
+ align-items: center;
+ height: 14px;
+ padding-inline: 2px;
+ border: 1px solid #b8d4ff;
+ border-radius: 8px;
+ background: #111e45;
+ color: #b8d4ff;
+}
+
+.switch-track::before {
+ content: "";
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: currentColor;
+}
+
+[aria-checked="true"] .switch-track {
+ justify-content: end;
+ border-color: var(--gold);
+ color: var(--gold);
+}
+
+button[aria-disabled="true"] {
+ cursor: default;
+}
+
+@media (forced-colors: active) {
+ .cabinet[data-crt=true]::after { display: none; }
+ .switch-track::before {
+  forced-color-adjust: none;
+  background: ButtonText;
+ }
+}
+
 /* PR01 - original arcade identity. Native controls remain outside moving artwork. */
 .cabinet{background:linear-gradient(150deg,#163c9e 0%,#111b56 35%,#101833 75%);border-color:#527bd3}
 header{border-image:repeating-linear-gradient(90deg,#e8eefc 0 12px,#1e316b 12px 24px) 1}

@@ -275,7 +275,7 @@ test('reduced-motion cockpit holds the shot and leaves the controls clear', asyn
   await expect(stage).toHaveAttribute('data-shot', '4');
   await checkLayers(stage, [['track-art', 'filter', 'none'], ['passenger', 'opacity', '1']]);
   await page.clock.runFor(4000);
-  await expect(page.getByText('Driver required.')).toBeVisible();
+  await expect(page.locator('.finish-detail')).toHaveText('Driver required.');
 });
 
 test('the garden holds reduced-motion shots and still silences the race notification', async ({page}) => {
