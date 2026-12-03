@@ -42,12 +42,19 @@ export function laneDashes(): string {
   return Array.from({length: 16}, (_, i) => rect(i * 28 - 4, 175, 17, 2, '#b5b8c6')).join('');
 }
 
-export function driver(id: SceneHead, colour: string,
-  {facing, running}: {facing?: 'left'; running?: boolean} = {}): string {
+interface DriverPose {
+  facing?: 'left';
+  running?: boolean;
+  headTilt?: number;
+  nearArm?: string;
+}
+
+export function driver(id: SceneHead, colour: string, {facing, running, headTilt, nearArm}: DriverPose = {}): string {
   const leg = path('M-4-1H4L3 9H4V12H7V16H-5V12H-4Z', '#19263e') +
     rect(-1, 1, 2, 9, '#415675') + rect(-4, 14, 10, 2, '#bdc9ce');
   const arm = path('M-4-4H3L6 4L4 7L7 10L4 14H0L-2 9L0 6L-3 3Z', '#23243d') +
     path('M-2-2H2L4 4 2 7 4 9 1 11-1 8 1 5-1 2Z', colour) + rect(1, 10, 4, 3, '#e1a07b');
+  const head = sceneHead(id, -13, -56, 26);
   const body =
     place(part('leg-left', leg), 'translate(-5 -16)') +
     place(part('leg-right', leg), 'translate(5 -16)') +
@@ -56,8 +63,8 @@ export function driver(id: SceneHead, colour: string,
     path('M-10-29L-6-33H6L10-29 11-20 8-16H-7L-11-19Z', colour) +
     path('M-11-25H-7V-20H-3V-17H-8L-11-20ZM-9-15H8V-13H-9Z', '#242940') +
     path('M-7-30H-4V-27H-7ZM6-30H9V-27H6ZM0-31H2V-21H0Z', '#f5dfc5') +
-    sceneHead(id, -13, -56, 26) +
-    place(part('driver-arm', arm), 'translate(10 -29)');
+    (headTilt ? place(head, `rotate(${headTilt} 0 -31)`) : head) +
+    place(part('driver-arm', nearArm ?? arm), 'translate(10 -29)');
   const shadow = path('M-16-1H13L17 2V4H-17V2Z', '#171c32');
   const pose = facing === 'left' ? place(body, 'scale(-1 1)') : body;
   return running ? part('driver-shadow', shadow) + part('driver-pose', pose) : shadow + pose;

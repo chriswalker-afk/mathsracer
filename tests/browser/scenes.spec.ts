@@ -32,10 +32,10 @@ const stories: readonly Story[] = [
     captures: ['18-adey-boxed-in', '19-adey-scooter', '20-adey-result'],
   },
   {
-    id: 'asaf', name: 'Asaf', code: 'DNF', detail: 'Vehicle reclassified as an aquarium.',
+    id: 'asaf', name: 'Asaf', code: 'DNF', detail: 'Still scrolling when the gecko took over.',
     sprites: ['asaf'],
     actionAt: 4130, actionShot: '1', motion: 'door', effect: 'wave',
-    punchAt: 10490, punch: 'gecko-driver', punchShot: '3', caption: 'The new driver found the horn.',
+    punchAt: 10490, punch: 'gecko-driver', punchShot: '3', caption: 'The gecko honks. Asaf keeps scrolling.',
     after: [['horn', 'opacity', '1']],
     captures: ['21-asaf-wave', '22-asaf-gecko', '23-asaf-result'],
   },
@@ -220,13 +220,26 @@ for (const story of stories) {
     await checkLayers(stage, story.before);
     await noOverflow(page);
 
-    await page.clock.runFor(story.actionAt);
+    let elapsed = 0;
+    if (story.id === 'asaf') {
+      const feed = stage.locator('[data-part="phone-feed"]');
+      const thumb = stage.locator('[data-part="phone-thumb"]');
+      const firstFeed = await feed.getAttribute('transform');
+      const firstThumb = await thumb.getAttribute('transform');
+      elapsed = 690;
+      await page.clock.runFor(elapsed);
+      await expect(feed).not.toHaveAttribute('transform', firstFeed!);
+      await expect(thumb).not.toHaveAttribute('transform', firstThumb!);
+      await expect(stage.locator('[data-part="phone"]')).toBeInViewport({ratio: 1});
+      await evidence(page, info.project.name, '76-asaf-phone');
+    }
+    await page.clock.runFor(story.actionAt - elapsed);
     await expect(stage).toHaveAttribute('data-shot', story.actionShot);
     await expect(motion).not.toHaveAttribute('transform', initialMotion!);
     expect(Number(await stage.locator(`[data-part="${story.effect}"]`).getAttribute('opacity'))).toBeGreaterThan(.12);
     await evidence(page, info.project.name, story.captures[0]);
 
-    let elapsed = story.actionAt;
+    elapsed = story.actionAt;
     if (story.id === 'naomi') {
       elapsed = 9900;
       await page.clock.runFor(elapsed - story.actionAt);
@@ -259,8 +272,14 @@ test('reduced-motion frames hold through the reveal and replay cancels without a
   await choose(page, 'Asaf');
   await page.getByRole('button', {name: 'Confirm racer'}).click({force: true});
   await launch(page);
-  await page.clock.runFor(4850);
+  await page.clock.runFor(1400);
   const stage = page.locator('[data-cutscene="asaf"]');
+  await expect(stage).toHaveAttribute('data-shot', '0');
+  const phoneFeed = stage.locator('[data-part="phone-feed"]');
+  const stillFeed = await phoneFeed.getAttribute('transform');
+  await page.clock.runFor(500);
+  await expect(phoneFeed).toHaveAttribute('transform', stillFeed!);
+  await page.clock.runFor(2950);
   await expect(stage).toHaveAttribute('data-shot', '1');
   const wave = stage.locator('[data-part="wave"]');
   const held = await wave.getAttribute('transform');

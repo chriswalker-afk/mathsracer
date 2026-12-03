@@ -5,6 +5,7 @@ import type { RacerScene } from './scene.ts';
 
 const cabin = 'M168 137L193 103H253L283 137Z';
 const colour = racerById('asaf').color;
+const suit = '#bd3156';
 
 function aquaCar(): string {
   const tyres = [165, 307].map(x => place(
@@ -52,23 +53,44 @@ function tide(): string {
     path('M-55 12H-38V4H-24V1H-14V5H-26V9H-34V15H-55ZM13 14H35V17H13ZM57 17H84V19H57Z', '#95ecff');
 }
 
+function phoneArm(): string {
+  const messages = Array.from({length: 5}, (_, index) => {
+    const y = -13 + 6 * index;
+    return rect(-4, y, 8, 4, '#315971') + rect(-3, y + 1, 2, 2, '#6fe3ca') +
+      rect(0, y + 1, 3, 1, '#cef9ee');
+  }).join('');
+  const phone = path('M-6-14H6L8-12V12L6 14H-6L-8 12V-12Z', '#18243a') +
+    path('M-5-12H5L6-11V11H-6V-11Z', '#85c7d7') + rect(-5, -9, 10, 18, '#18354b') +
+    '<defs><clipPath id="asaf-phone-display">' + rect(-5, -9, 10, 18, '#fff') + '</clipPath></defs>' +
+    '<g clip-path="url(#asaf-phone-display)">' + part('phone-feed', messages) + '</g>' +
+    rect(-2, -11, 4, 1, '#254c67') + rect(-2, 10, 4, 1, '#d4f9e8') +
+    path('M-9 3H-6V6H-4V9H-6V12H-10V6Z', '#d18b68') +
+    part('phone-thumb', path('M7 6H5V4H3V2H6V3H8L10 6V10H7Z', '#f5bd92') + rect(4, 3, 2, 1, '#ffe2b4'));
+  return path('M-4-3H3L8 4H14L17 0H23V6L18 11H8L1 7H-2Z', '#25233d') +
+    path('M-2 0H3L7 6H13V9H8L2 5H0Z', suit) + rect(15, 3, 6, 5, '#d99471') +
+    place(part('phone', phone), 'translate(22 -6) rotate(7)');
+}
+
+const freeArm = path('M-1-4H7L16-2H28L35-5H42L46-2V4H38L30 7H16L8 5H-1Z', '#302740') +
+  path('M1-2H7L17 1H32V4H16L7 3H1Z', suit) + rect(36, -3, 8, 5, '#e6a982');
+
 export const asafScene: RacerScene = {
   id: 'asaf',
   scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 12700,
-  recap: 'Asaf opens his car door and water spills out. Geckos emerge across the dashboard, and one climbs behind the wheel and sounds the horn.',
-  outcome: {code: 'DNF', detail: 'Vehicle reclassified as an aquarium.'},
+  recap: 'Asaf scrolls on his phone as he opens the car door with his free hand. He lifts the phone above the wave that spills onto the grid. A gecko climbs behind the wheel and honks, and Asaf keeps scrolling.',
+  outcome: {code: 'DNF', detail: 'Still scrolling when the gecko took over.'},
   beats: [
-    {at: 0, still: 2350, label: 'Asaf is heading for his car.'},
+    {at: 0, still: 1950, label: 'Asaf is busy on his phone.'},
     {at: 3100, still: 4270, label: 'That is a lot of water.'},
-    {at: 5950, still: 7780, label: 'We have movement on the dashboard.'},
-    {at: 9450, still: 10660, label: 'The new driver found the horn.'},
+    {at: 5950, still: 7780, label: 'Asaf keeps scrolling. The dashboard is moving.'},
+    {at: 9450, still: 10660, label: 'The gecko honks. Asaf keeps scrolling.'},
   ],
   cues: [
     {at: 0, tone: 184, duration: .19, sweepTo: 65, wave: 'sawtooth'},
-    {at: 950, tone: 433, duration: .13, sweepTo: 688, wave: 'sine'},
-    {at: 1850, tone: 361, duration: .17, sweepTo: 525, wave: 'sine'},
+    {at: 525, tone: 866, duration: .08, sweepTo: 1050, wave: 'sine', gain: .021},
+    {at: 1865, tone: 1020, duration: .08, sweepTo: 820, wave: 'sine', gain: .018},
     {at: 3190, tone: 123, duration: .12, wave: 'triangle'},
     {at: 3400, tone: 1550, duration: 1.25, noise: true, gain: .064},
     {at: 3510, tone: 392, duration: .8, sweepTo: 77, wave: 'sine', gain: .041},
@@ -82,15 +104,15 @@ export const asafScene: RacerScene = {
     {at: 11070, tone: 392, duration: .23, wave: 'square', gain: .034},
     {at: 11640, tone: 294, duration: .28, sweepTo: 196, wave: 'triangle'},
   ],
-  art: () => stage('asaf', circuitBackdrop() +
+  art: () => stage('asaf', part('camera', circuitBackdrop() +
     part('puddle', path('M13 193H44V187H90V182H171V187H212V191H251V203H222V209H100V207H55V202H13Z', '#2e7eb4') +
       path('M37 194H108V191H152V194H193V198H162V201H87V198H37ZM172 204H218V206H172Z', '#72deec')) +
     aquaCar() +
     part('gecko-left', gecko('#8ecf5b')) + part('gecko-right', gecko('#a8e959')) +
-    part('driver', driver('asaf', '#bd3156')) + part('wave', tide()) +
+    part('driver', part('door-hand', freeArm) + driver('asaf', suit, {headTilt: 13, nearArm: phoneArm()})) + part('wave', tide()) +
     part('spray', Array.from({length: 17}, (_, i) => rect((i * 41) % 163, (i * 19) % 51, 2 + i % 4, 2 + i % 5, i % 2 ? '#e5fcff' : '#78d9ec')).join('')) +
     part('gecko-driver', gecko('#b3ed67')) +
-    part('horn', path('M-3-1H1V-7H5V-11H9V-7H5V-2H1V1H-3ZM4 3H17V6H4ZM1 9H5V11H10V14H5V12H1Z', '#fff099'))),
+    part('horn', path('M-3-1H1V-7H5V-11H9V-7H5V-2H1V1H-3ZM4 3H17V6H4ZM1 9H5V11H10V14H5V12H1Z', '#fff099')))),
   layers: time => {
     const walk = ease(time, 140, 2630);
     const reach = ease(time, 2930, 3430);
@@ -100,17 +122,27 @@ export const asafScene: RacerScene = {
     const draining = ease(time, 4370, 5940);
     const geckos = ease(time, 5950, 8100);
     const seat = ease(time, 8650, 10140);
+    const closeUp = 1 - ease(time, 2730, 3170);
+    const protect = ease(time, 3330, 3970) * (1 - ease(time, 4800, 5580));
+    const swipeTime = time % 1340;
+    const swipe = ease(swipeTime, 420, 740);
+    const thumb = swipe * (1 - ease(swipeTime, 800, 1040));
     const stride = Math.sin((time - 140) / 75) * ((time > 140 && time < 2630) || (time > 3460 && time < 4870) ? 1 : 0);
     const horn = (time >= 10230 && time < 10910) || (time >= 11070 && time < 11510);
     const tideVisible = time >= 3310 && time < 5900;
     return {
+      camera: {transform: `${translate(-(76 + 45 * walk) * closeUp, -154 * closeUp)} scale(${1 + 1.16 * closeUp})`},
       'cabin-water': {transform: `translate(0 139) scale(1 ${1 - .91 * draining}) translate(0 -139)`},
       'cabin-bubbles': {transform: translate(0, -Math.floor(time / 155) % 9), opacity: 1 - draining},
       door: {transform: `rotate(${Math.round(-24 * open)}) scale(${1 - .28 * open} 1)`},
-      driver: {transform: `${translate(26 + 95 * walk + 47 * reach - 75 * retreat, 181 - Math.abs(stride) * 3)} rotate(${Math.round(-12 * retreat * (1 - ease(time, 5730, 7000)))})`},
+      driver: {transform: `${translate(103 + 36 * walk + 64 * reach - 88 * retreat, 181 - Math.abs(stride) * 3)} rotate(${Math.round(-9 * protect)})`},
       'leg-left': {transform: `rotate(${Math.round(20 * stride)})`},
       'leg-right': {transform: `rotate(${Math.round(-22 * stride)})`},
-      'driver-arm': {transform: `rotate(${Math.round(-66 * reach + 120 * retreat - 44 * ease(time, 6040, 8700))})`},
+      'driver-arm': {transform: `rotate(${Math.round(-34 * protect + 3 * Math.sin(time / 215))})`},
+      'door-hand': {transform: `translate(-8 -28) scale(${.18 + .82 * reach} 1)`, opacity: reach * (1 - retreat)},
+      phone: {transform: `rotate(${Math.round(9 * protect + 4 * thumb)})`},
+      'phone-feed': {transform: translate(0, -6 * swipe)},
+      'phone-thumb': {transform: translate(0, -5 * thumb)},
       puddle: {transform: `translate(218 203) scale(${.12 + .88 * wave} ${.34 + .66 * draining}) translate(-218 -203)`, opacity: wave},
       wave: {
         transform: `${translate(198 - 91 * wave, 160 + 28 * draining)} scale(${.2 + 1.04 * wave} ${(.22 + 1.13 * wave) * (1 - .91 * draining)})`,
