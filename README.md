@@ -6,9 +6,9 @@ A deliberately playful retro arcade racing game for a staff audience. The player
 
 The approved direction is chunky 16-bit pixel art, saturated arcade colours, bitmap typography, checkerboard accents, a CRT-inspired frame, tropical race circuit, heroic selection portraits, a large selected-racer profile and fictional racing statistics. Millie and Syaza share a portrait with a coffee each; Syaza's dark blue hijab and teal racing outfit distinguish her from Kaifa's light lavender hijab and pink outfit.
 
-The existing 15-entry approved concept is superseded in roster layout by a planned 4-by-4 grid of 16 entries, adding Stephen. Preserve the visual treatment and keep the selected-racer detail panel on desktop. The final selection screen is an interactive UI assembled from independent assets, not a flattened screenshot.
+The final 16-entry, 4-by-4 concept is approved, including Stephen Prince (The Rust Rocket). Preserve the visual treatment and keep the selected-racer detail panel on desktop. The final selection screen is an interactive UI assembled from independent assets, not a flattened screenshot.
 
-The artwork PNG is not yet committed: the available GitHub connection accepts text and base64 but cannot directly access the chat image's binary bytes. Store the revised approved artwork as `docs/concept-art/racer-select-approved.png` when available and record provenance and checksum. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
+The artwork PNG is not yet committed: the available GitHub connection accepts text and base64 but cannot directly access the chat image's binary bytes. The exact approved PNG is ready for upload as `docs/concept-art/racer-select-approved.png`. Its [asset manifest](docs/concept-art/README.md) records original dimensions, bytes, provenance and SHA-256. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
 
 ## Next step — PR00: Project foundation
 
