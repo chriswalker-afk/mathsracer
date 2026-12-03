@@ -52,6 +52,10 @@ The final three planned endings add a pre-countdown podium, a car that glows fro
 
 The title and results screens open the championship standings. Each completed individual ending adds a result to the browser's collection. Discover all 15 to unlock the awards ceremony. See the [PR09 scope and acceptance criteria](docs/PR09.md).
 
+## PR10 — Sound, animation and comedic timing
+
+Turn on Sound for the original arcade music, racer selection cues and result jingles. Each authored scene times its music break to the story, and the parking, dinosaur and sauce scenes hold the reaction before the punchline. See the [PR10 scope and acceptance criteria](docs/PR10.md).
+
 ## Local development
 
 Use Node 22.23.5 (see .nvmrc), then:
@@ -67,6 +71,6 @@ npm run test:browser
 
 See [acceptance contract](docs/ACCEPTANCE.md), [asset provenance](docs/ASSETS.md), and [development status](DEVELOPMENT_STATUS.md).
 
-## Next step — PR10
+## Next step — PR11
 
-Refine sound design, animation and comedic timing.
+Complete graphical acceptance and prepare the production release.

@@ -68,6 +68,7 @@ const sauceFlow = path('M235 143L242 144 241 150 227 156 220 168 205 174 199 187
 
 export const paulGScene: RacerScene = {
   id: 'paul-g',
+  scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 16800,
   outcome: {code: 'DNS', detail: 'Sauce exclusion zone established.'},
@@ -77,7 +78,7 @@ export const paulGScene: RacerScene = {
     {at: 4410, still: 6060, label: 'The pit crew will handle it.'},
     {at: 7110, still: 8280, label: 'Mind that bottle!'},
     {at: 9150, still: 10490, label: 'That made things worse.'},
-    {at: 12220, still: 14920, label: 'Paul is staying outside the sauce zone.'},
+    {at: 12880, still: 14920, label: 'Paul is staying outside the sauce zone.'},
   ],
   cues: [
     {at: 630, tone: 424, duration: .15, wave: 'triangle'},
@@ -88,9 +89,11 @@ export const paulGScene: RacerScene = {
     {at: 8140, tone: 200, duration: .32, sweepTo: 65, wave: 'triangle', gain: .041},
     {at: 8590, tone: 670, duration: 1.2, noise: true, gain: .035},
     {at: 9220, tone: 167, duration: .53, sweepTo: 70, wave: 'sine'},
-    {at: 12440, tone: 300, duration: .16, noise: true, gain: .028},
-    {at: 12900, tone: 346, duration: .13, wave: 'triangle'},
-    {at: 13710, tone: 524, duration: .21, wave: 'triangle'},
+    {at: 11960, tone: 2260, duration: .065, sweepTo: 2090, wave: 'sine', gain: .014},
+    {at: 12055, tone: 2320, duration: .083, sweepTo: 2160, wave: 'sine', gain: .012},
+    {at: 12640, tone: 310, duration: .16, noise: true, gain: .028},
+    {at: 13120, tone: 346, duration: .13, wave: 'triangle'},
+    {at: 13940, tone: 524, duration: .21, wave: 'triangle'},
   ],
   art: () => stage('paul-g', circuitBackdrop() +
     place(raceCar(colour, '#ffa185', '#9d3847', '02'), 'translate(166 109) scale(2.06)') +
@@ -111,7 +114,7 @@ export const paulGScene: RacerScene = {
   layers: time => {
     const enter = ease(time, 1220, 2730);
     const retreat = ease(time, 3070, 4340);
-    const secondRetreat = ease(time, 11820, 13580);
+    const secondRetreat = ease(time, 12450, 13930);
     const stride = Math.sin(time / 118) * (Math.sin(enter * Math.PI) + Math.sin(retreat * Math.PI) + Math.sin(secondRetreat * Math.PI));
     const callOut = ease(time, 2560, 3050) * (1 - ease(time, 3560, 4210));
     const clean = ease(time, 4320, 5100);
@@ -123,12 +126,14 @@ export const paulGScene: RacerScene = {
     const tip = ease(time, 7980, 9250);
     const spill = ease(time, 8390, 10270);
     const pouring = ease(time, 8420, 9090) * (1 - ease(time, 10550, 11720));
-    const block = ease(time, 12220, 13540);
+    const inspect = ease(time, 11580, 11870) * (1 - ease(time, 12310, 12710));
+    const block = ease(time, 12880, 13910);
+    const bounce = ease(time, 13840, 13955) * (1 - ease(time, 13955, 14240));
     return {
       cleaner: {transform: `${translate(89 + 46 * clean + 7 * sweep - 12 * tip, 177)} rotate(${Math.round(-7 * sweep - 10 * tip)})`, opacity: clean},
       mop: {transform: `${translate(161 + 13 * sweep - 7 * tip, 188)} rotate(${Math.round(21 * sweep - 33 * tip)})`, opacity: clean},
       'skid-marks': {opacity: skid},
-      'slipping-crew': {transform: `${translate(397 - 138 * helper + 14 * slip - 29 * recover, 180 + 6 * slip - 7 * recover)} rotate(${Math.round(60 * slip - 45 * recover)})`, opacity: helper},
+      'slipping-crew': {transform: `${translate(397 - 138 * helper + 14 * slip - 29 * recover, 180 + 6 * slip - 7 * recover)} rotate(${Math.round(60 * slip - 45 * recover + 8 * inspect)})`, opacity: helper},
       bottle: {transform: `${translate(329 - 7 * tip, 178 - 7 * tip)} rotate(${Math.round(-72 * tip)})`},
       spill: {transform: `translate(245 195) scale(${.1 + .9 * spill} ${.55 + .45 * spill}) translate(-245 -195)`, opacity: spill},
       'sauce-stream': {transform: `translate(238 144) scale(${.37 + .63 * pouring}) translate(-238 -144)`, opacity: pouring},
@@ -137,7 +142,7 @@ export const paulGScene: RacerScene = {
       'leg-left': {transform: `rotate(${Math.round(29 * stride)})`},
       'leg-right': {transform: `rotate(${Math.round(-29 * stride)})`},
       'driver-arm': {transform: `rotate(${Math.round(-125 * callOut)})`},
-      barrier: {transform: translate(0, 49 * (1 - block)), opacity: block},
+      barrier: {transform: translate(0, 49 * (1 - block) - 4 * bounce), opacity: block},
     };
   },
 };

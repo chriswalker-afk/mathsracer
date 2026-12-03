@@ -1,5 +1,9 @@
 # Development status
 
+## PR10 — Sound, animation and comedic timing
+
+The sound preference now enables original arcade music, roster feedback, score breaks and result jingles. New holds give the parking, dinosaur and sauce scenes time to set up their punchlines. See the [PR10 scope and acceptance criteria](docs/PR10.md).
+
 ## PR09 — Championship standings and awards
 
 The standings record completed individual endings and show the remaining racers. Collect all 15 to unlock the animated awards ceremony. See the [PR09 scope and acceptance criteria](docs/PR09.md).
@@ -55,4 +59,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR10 refines sound design, animation and comedic timing.
+PR11 completes graphical acceptance and prepares the production release.

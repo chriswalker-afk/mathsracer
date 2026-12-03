@@ -51,3 +51,8 @@
 ## PR09 original awards assets
 
 - `src/scenes/ceremony.ts` contains the hand-authored pixel-art awards stage, flags, spotlight, confetti and synthesized fanfare cues. It reuses Rachel G's existing podium pose, trophy and portrait from `src/scenes/rachel-g.ts` and `src/portraits/rachel-g.png`.
+
+## PR10 original music and effects
+
+- `src/music.ts` contains the original title and race arrangements, selection cues, record scratch and outcome phrases. The game synthesizes the bass, power chords, melody, percussion and pitch sweeps in Web Audio. The asset manifest records the score source checksum along with the scene and portrait sources.
+- Adey's brake lamps and scooter stop, Ed's trapped pose and staged deflation, and the sauce crew's reaction use original SVG layers and timed sound effects.

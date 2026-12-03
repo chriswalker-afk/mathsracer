@@ -93,6 +93,7 @@ function orbitShot(): string {
 
 export const johnScene: RacerScene = {
   id: 'john',
+  scoreBreak: {beat: 1},
   location: 'CIRCUIT FEED',
   duration: 16100,
   outcome: {code: 'RACE SUSPENDED', detail: 'Excessive orange luminosity.'},

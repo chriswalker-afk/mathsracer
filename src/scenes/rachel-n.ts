@@ -67,6 +67,7 @@ const waitPanel = rect(139, 23, 106, 38, '#182c4b') + rect(142, 26, 100, 32, '#4
 
 export const rachelNScene: RacerScene = {
   id: 'rachel-n',
+  scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 17100,
   outcome: {code: 'DNS', detail: 'More important things to do.'},

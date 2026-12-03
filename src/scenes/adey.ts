@@ -58,6 +58,7 @@ const colour = racerById('adey').color;
 
 export const adeyScene: RacerScene = {
   id: 'adey',
+  scoreBreak: {beat: 0},
   location: 'CAR PARK',
   duration: 12500,
   outcome: {code: 'DNF', detail: 'Still attempting to leave the car park.'},
@@ -65,16 +66,17 @@ export const adeyScene: RacerScene = {
     {at: 0, still: 1200, label: 'We’ve found Adey in the car park.'},
     {at: 2650, still: 5050, label: 'That gap looked bigger a second ago.'},
     {at: 5400, still: 7450, label: 'Just a little more room…'},
-    {at: 9250, still: 11300, label: 'A scooter takes the last space.'},
+    {at: 8980, still: 9340, label: 'There’s one space left.'},
+    {at: 10910, still: 11380, label: 'A scooter takes the last space.'},
   ],
   cues: [
     {at: 0, tone: 145, duration: .21, sweepTo: 72, wave: 'sawtooth'},
     {at: 2650, tone: 81, duration: .65, sweepTo: 105, wave: 'triangle'},
     {at: 4210, tone: 102, duration: .35, sweepTo: 63, wave: 'triangle'},
-    ...[5470, 6180, 6780, 7260, 7620, 7940, 8240, 8490, 8710, 8900, 9070].map((at, i) =>
+    ...[5470, 6180, 6780, 7260, 7620, 7940, 8240, 8470, 8650, 8810].map((at, i) =>
       ({at, tone: i < 4 ? 740 : 988, duration: .075, wave: 'square' as const, gain: .022})),
-    {at: 9480, tone: 217, duration: .5, sweepTo: 331, wave: 'triangle', gain: .026},
-    {at: 10900, tone: 494, duration: .12, wave: 'square', gain: .02},
+    {at: 9730, tone: 217, duration: .58, sweepTo: 331, wave: 'triangle', gain: .026},
+    {at: 10910, tone: 494, duration: .12, wave: 'square', gain: .02},
     {at: 11270, tone: 349, duration: .18, wave: 'triangle'},
     {at: 11500, tone: 262, duration: .31, wave: 'triangle'},
   ],
@@ -83,7 +85,8 @@ export const adeyScene: RacerScene = {
     part('north-car', parkedCar('#5c87df', '#b5e1ff', '#45598f', '04')) +
     part('left-car', parkedCar('#e35356', '#ffa788', '#9e4053', '01')) +
     part('right-car', parkedCar('#b86de2', '#e7a7f2', '#704fa5', '05')) +
-    part('adey-car', parkedCar(colour, '#b0f16e', '#3c864b', '02')) +
+    part('adey-car', parkedCar(colour, '#b0f16e', '#3c864b', '02') +
+      part('brake-lights', rect(-38, -9, 4, 6, '#ff8a77') + rect(-38, 8, 4, 6, '#ff8a77'))) +
     part('parking-sensors', path('M0-10H3V-5H6V5H3V10H0V5H3V-5H0ZM6-14H9V-9H12V9H9V14H6V9H9V-9H6Z', '#ffe57a') +
       path('M13-18H16V-13H19V13H16V18H13V13H16V-13H13Z', '#ffa85e')) +
     part('scooter', mobilityScooter()))),
@@ -91,24 +94,27 @@ export const adeyScene: RacerScene = {
     const left = ease(time, 2350, 4360);
     const right = ease(time, 3040, 5300);
     const north = ease(time, 3500, 5120);
-    const wiggle = ease(time, 5370, 5800) * (1 - ease(time, 9060, 9430));
+    const wiggle = ease(time, 5370, 5800) * (1 - ease(time, 8710, 8980));
     const angle = Math.sin((time - 5370) / 215) * wiggle;
-    const scooter = ease(time, 9360, 10840);
+    const brake = ease(time, 8790, 8990) * (1 - ease(time, 9680, 10160));
+    const scooter = ease(time, 9680, 10910);
+    const stop = ease(time, 10770, 10910) * (1 - ease(time, 10910, 11140));
     const pan = ease(time, 490, 2700);
-    const tighten = ease(time, 9620, 10840);
+    const tighten = ease(time, 10030, 10910);
     return {
       camera: {transform: `${translate(-2 - 6 * pan - 8 * tighten, -1 - 6 * tighten)} scale(${1.03 + .04 * tighten})`},
       'north-car': {transform: `${translate(255 - 61 * north, -37 + 108 * north)} rotate(${Math.round(67 - 55 * north)})`},
       'left-car': {transform: `${translate(-56 + 165 * left, 162 - 26 * left)} rotate(${Math.round(5 - 8 * left)})`},
       'right-car': {transform: `${translate(431 - 151 * right, 136 - 27 * right)} rotate(${Math.round(-3 + 12 * right)})`},
       'adey-car': {transform: `${translate(190 + 10 * angle, 122 - 6 * angle)} rotate(${Math.round(-30 + 4 * angle)})`},
+      'brake-lights': {opacity: brake},
       'parking-sensors': {
         transform: `${translate(226 + 8 * angle, 101 - 6 * angle)} rotate(-28)`,
         opacity: Math.round(wiggle * (0.62 + .31 * Math.sin(time / 78)) * 100) / 100,
       },
       scooter: {
-        transform: `${translate(358 - 115 * scooter, 244 - 97 * scooter)} rotate(${Math.round(-6 - 11 * scooter)}) scale(1.1)`,
-        opacity: time >= 9360 ? 1 : 0,
+        transform: `${translate(358 - 115 * scooter, 244 - 97 * scooter + 2 * stop)} rotate(${Math.round(-6 - 11 * scooter + 4 * stop)}) scale(${1.1 + .035 * stop} ${1.1 - .055 * stop})`,
+        opacity: time >= 9680 ? 1 : 0,
       },
     };
   },

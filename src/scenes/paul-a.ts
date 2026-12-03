@@ -61,6 +61,7 @@ const dust = path('M-31 1H-23V-3H-16V-8H-3V-12H9V-8H16V-4H24V0H31V4H-31Z', '#b6b
 
 export const paulScene: RacerScene = {
   id: 'paul-a',
+  scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 13400,
   outcome: {code: 'DNF', detail: 'Power-to-weight ratio approaching zero.'},

@@ -60,6 +60,7 @@ const air = path('M-18 0H-9V-4H3V-2H11V1H20V5H8V8H-9V6H-18Z', '#d4edf1') +
 
 export const edScene: RacerScene = {
   id: 'ed',
+  scoreBreak: {beat: 0, scratch: false},
   location: 'STARTING GRID',
   duration: 16500,
   outcome: {code: 'DNS', detail: 'Incompatible driver dimensions.'},
@@ -81,9 +82,10 @@ export const edScene: RacerScene = {
     {at: 6150, tone: 144, duration: .18, sweepTo: 79, wave: 'triangle'},
     {at: 8400, tone: 215, duration: .25, sweepTo: 108, wave: 'triangle'},
     {at: 9730, tone: 260, duration: .15, noise: true, gain: .036},
-    {at: 10720, tone: 364, duration: .14, wave: 'triangle'},
+    {at: 10470, tone: 580, duration: .18, sweepTo: 350, wave: 'triangle', gain: .03},
+    {at: 11190, tone: 710, duration: .16, sweepTo: 392, wave: 'triangle', gain: .027},
     {at: 11920, tone: 2060, duration: 2.65, sweepTo: 270, wave: 'sine', gain: .043},
-    {at: 12110, tone: 1160, duration: 2.21, noise: true, gain: .021},
+    {at: 12110, tone: 1160, duration: 2.21, sweepTo: 430, noise: true, gain: .021},
     {at: 14710, tone: 77, duration: .31, sweepTo: 44, wave: 'triangle'},
   ] satisfies Cue[]).sort((a, b) => a.at - b.at),
   art: () => stage('ed', circuitBackdrop() + gridCar() +
@@ -100,25 +102,27 @@ export const edScene: RacerScene = {
     const atDoor = ease(time, 7370, 9610);
     const open = ease(time, 2200, 3330) * (1 - ease(time, 9380, 9740));
     const pinned = time >= 9730;
-    const reach = pinned ? (1 + Math.sin(time / 125)) / 2 : headFirst;
-    const leak = ease(time, 11920, 14640);
-    const wobble = Math.sin(time / 143) * (1 - leak);
+    const pull = ease(time, 10130, 10470) * (1 - ease(time, 10470, 10730)) +
+      ease(time, 10830, 11190) * (1 - ease(time, 11190, 11380));
+    const reach = pinned ? pull : headFirst;
+    const leak = .27 * ease(time, 11920, 12440) + .43 * ease(time, 12680, 13880) + .3 * ease(time, 14010, 14640);
+    const wobble = Math.sin(time / 143) * (pinned ? 2.1 * leak * (1 - leak) : 1);
     const facing = time >= 5050 && time < 7330 ? -1 : 1;
-    const x = 69 + 81 * walk + 23 * headFirst + 44 * backwards + 73 * atDoor - 11 * leak;
+    const x = 69 + 81 * walk + 23 * headFirst + 44 * backwards + 73 * atDoor - 7 * pull - 11 * leak;
     const y = 189 - 4 * Math.abs(stride) - 9 * headFirst - 7 * sideways;
-    const tilt = 37 * headFirst - 18 * backwards + 12 * sideways + 5 * wobble * (1 - walk) + 19 * leak;
-    const width = .57 + .43 * (1 - sideways) + .17 * leak;
+    const tilt = 37 * headFirst - 18 * backwards + 12 * sideways + 5 * wobble * (1 - walk) - 8 * pull + 19 * leak;
+    const width = .57 + .43 * (1 - sideways) - .055 * pull + .17 * leak;
     const showAir = ease(time, 11920, 12410) * (1 - ease(time, 14830, 16020));
     return {
       door: {transform: `translate(321 151) skewY(${Math.round(-17 * open)}) scale(${1 - .49 * open} 1)`},
       shadow: {transform: `${translate(x, 186)} scale(${1 + .35 * leak} 1)`, opacity: .8},
-      costume: {transform: `${translate(x, y)} rotate(${Math.round(tilt)}) scale(${facing * width} ${1 - .75 * leak})`},
+      costume: {transform: `${translate(x, y)} rotate(${Math.round(tilt)}) scale(${facing * width} ${1 + .115 * pull - .75 * leak})`},
       tail: {transform: `rotate(${Math.round(9 * wobble)} -17 -39)`, opacity: pinned ? 0 : 1},
       'near-foot': {transform: `rotate(${Math.round(32 * stride + 19 * sideways)} -5 -23)`},
       'far-foot': {transform: `rotate(${Math.round(-31 * stride - 16 * backwards)} 0 -21)`},
       head: {transform: `rotate(${Math.round(7 * wobble - 11 * headFirst - 19 * leak)} -7 -64)`},
       arm: {transform: `rotate(${Math.round(-32 * reach * (1 - leak) + 8 * wobble)} 0 0)`},
-      'caught-tail': {transform: `translate(277 164) skewY(${Math.round(-13 * leak)})`, opacity: pinned ? 1 : 0},
+      'caught-tail': {transform: `translate(277 164) skewY(${Math.round(7 * pull - 13 * leak)})`, opacity: pinned ? 1 : 0},
       'escaping-air': {transform: `${translate(274 + 26 * leak, 151 - 22 * leak + 2 * wobble)} scale(${.72 + .78 * leak})`, opacity: showAir},
     };
   },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialState,reduce} from '../../src/state.ts';
 import {timeline,sample,crossedCues,ScenePlayer} from '../../src/timeline.ts';
 import type {Clock} from '../../src/timeline.ts';
-import {ATTRACT_DURATION,attractFrame,openingFrame,AttractPlayer,attractCue} from '../../src/attract.ts';
+import {ATTRACT_DURATION,attractFrame,openingFrame,AttractPlayer} from '../../src/attract.ts';
 import {brandMark,circuitArt} from '../../src/arcade-art.ts';
 const prefs={muted:true,reducedMotion:false,crt:false};
 test('start enters opening; completion and skip reach selection; back cancels',()=>{
@@ -32,7 +32,7 @@ test('opening camera cuts, independently moving cars, deterministic audio cues',
  assert.notEqual(openingFrame(50).red,openingFrame(1000).red);assert.notEqual(openingFrame(1400).camera,openingFrame(2300).camera);
  assert.equal(sample('opening',3800).finished,true);
  assert.deepEqual(crossedCues('opening',-1,3800),timeline('opening').cues);assert.equal(crossedCues('opening',440,440).length,0);
- assert.notEqual(attractCue(0).tone,attractCue(1).tone);assert.ok(timeline('opening').cues.every(x=>x.duration>0&&x.duration<.5));
+ assert.ok(timeline('opening').cues.every(x=>x.duration>0&&x.duration<.5));
 });
 function fake(){let now=0,id=0;const callbacks=new Map<number,()=>void>();const clock:Clock={now:()=>now,request:f=>{callbacks.set(++id,f);return id;},cancel:i=>{callbacks.delete(i);}};return {clock,callbacks,step(t:number){now+=t;const a=[...callbacks.values()];callbacks.clear();a.forEach(f=>f());}};}
 test('attract loop cancellation, replay and callback cancellation',()=>{

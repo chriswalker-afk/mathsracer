@@ -73,6 +73,7 @@ function parkedCar(): string {
 
 export const chrisScene: RacerScene = {
   id: 'chris',
+  scoreBreak: {beat: 0},
   location: 'STARTING GRID',
   duration: 13800,
   outcome: {code: 'DNS', detail: 'Driver required.'},

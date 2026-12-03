@@ -8,6 +8,7 @@ export interface Cue {
  readonly gain?: number;
  readonly sweepTo?: number;
  readonly noise?: boolean;
+ readonly attack?: number;
 }
 export interface Beat { readonly at:number; readonly label:string }
 export interface Keyframe {readonly at:number;readonly value:number;readonly interpolation?:'linear'|'hold'}
@@ -99,14 +100,14 @@ export class ScenePlayer {
  private readonly clock:Clock;
  constructor(clock:Clock){this.clock=clock;}
  cancel(){this.generation++;if(this.handle!==null){this.clock.cancel(this.handle);this.handle=null;}}
- play(source:Phase|Playback,onFrame:(elapsed:number)=>void,onCue:(cue:Cue)=>void,onComplete:()=>void){
+ play(source:Phase|Playback,onFrame:(elapsed:number)=>void,onCue:(cue:Cue,lateBy:number)=>void,onComplete:()=>void){
   const playback=typeof source==='string'?timeline(source):source;
   this.cancel();const generation=this.generation,start=this.clock.now();let previous=-1;
   const tick=()=>{
    if(generation!==this.generation)return;
    this.handle=null;const elapsed=Math.min(playback.duration,Math.max(previous,0,this.clock.now()-start));
    onFrame(elapsed);if(generation!==this.generation)return;
-   for(const cue of cuesBetween(playback,previous,elapsed)){onCue(cue);if(generation!==this.generation)return;}
+   for(const cue of cuesBetween(playback,previous,elapsed)){onCue(cue,elapsed-cue.at);if(generation!==this.generation)return;}
    previous=elapsed;
    if(elapsed>=playback.duration){onComplete();return;}
    if(generation===this.generation)this.handle=this.clock.request(tick);

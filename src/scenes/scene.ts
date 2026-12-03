@@ -13,6 +13,7 @@ export interface RacerScene extends AnimatedScene {
   readonly id: string;
   readonly location: string;
   readonly startsBeforeCountdown?: boolean;
+  readonly scoreBreak: { readonly beat: number; readonly scratch?: boolean };
   readonly outcome: { readonly code: OutcomeCode; readonly detail: string; readonly lapTime?: string };
 }
 

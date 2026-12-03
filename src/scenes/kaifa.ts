@@ -109,6 +109,7 @@ function birds(): string {
 
 export const kaifaScene: RacerScene = {
   id: 'kaifa',
+  scoreBreak: {beat: 1, scratch: false},
   location: 'CIRCUIT FEED',
   duration: 15900,
   outcome: {code: 'DNS', detail: 'Currently unavailable. Deliberately.'},

@@ -7,7 +7,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
-6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 62 inherited captures and five PR09 captures at each viewport. Verify dimensions and checksums and inspect all 67 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
+6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain the 67 inherited captures and three PR10 captures at each viewport. Verify dimensions and checksums and inspect all 70 original images per viewport, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
 7. Record workflow run and per-viewport results, visual acceptance and persistent handover. Never mark a gate as passed using only a plan, screenshot filename, or an earlier head.
 8. No public deployment or character cutscene implementation in PR00. Plan PR01 after acceptance.
 
@@ -64,3 +64,9 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 - Verify the empty, partial and complete standings, matching results, the recorded lap time, scroll and keyboard navigation, and focus returning to the control that opened the standings. Keep the title and racer selection free of ending details.
 - Verify the awards control appears at 15 of 15. Play the solo podium reveal and final announcement, hold the closing caption, replay and cancel, and check the reduced-motion poses and sound preference.
 - Review all 335 original captures at the exact PR head, including the three standings states, podium reveal and award announcement at every supported size.
+
+## PR10 additional gates
+
+- Run 55 unit tests and 185 browser journeys. Verify score looping, the sound preference, roster feedback, muted or hidden audio cleanup, and cue timing during skipped frames. Verify the scratch at a problem reveal and the distinct failure and victory phrases.
+- Check that all 15 authored scenes have a score break, with the garden transition and early winner keeping their own sound. Verify the held parking gap, trapped costume and settled spill before their respective punchlines, and retain the reduced-motion poses, results and collection progress.
+- Review all 350 original captures at the exact PR head, including each of the three pauses at all five supported sizes.
