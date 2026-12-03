@@ -192,6 +192,8 @@ test('shared race holds shots in reduced motion and cancels safely at the lights
  await expect(page.locator('.race-feed [data-layer="speed"]')).toHaveAttribute('opacity', '0');
  await noOverflow(page);
  await page.clock.runFor(4400);
+ await expect(page.locator('[data-cutscene="millie-syaza"]')).toBeVisible();
+ await page.clock.runFor(16500);
  await expect(page.getByRole('heading', {name: 'Millie & Syaza'})).toBeVisible();
  await expect(page.getByRole('button', {name: 'Select another racer'})).toBeFocused();
  await noOverflow(page);

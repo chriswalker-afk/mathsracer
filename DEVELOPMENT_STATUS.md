@@ -1,5 +1,9 @@
 # Development status
 
+## PR06 — Ed, Kaifa, and Millie and Syaza
+
+The inflatable costume, garden retreat and coffee stop play after the shared launch and end with their own DNS results. See the [PR06 scenes and acceptance criteria](docs/PR06.md).
+
 ## PR05 — Paul A, Rachel B and Chris
 
 The expedition overload, parts delay and passenger-seat scenes follow the shared launch and end with their own results. See the [PR05 scenes and acceptance criteria](docs/PR05.md).
@@ -39,4 +43,4 @@ Earlier runner incompatibility, dependency audit advisories, missing PNG and vis
 
 ## Next work
 
-PR06 adds the individual animated scenes for Ed, Kaifa, and Millie and Syaza.
+PR07 adds the individual animated scenes for Naomi, Paul G and Jances.
