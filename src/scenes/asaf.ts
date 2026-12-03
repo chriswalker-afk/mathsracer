@@ -57,6 +57,7 @@ export const asafScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 12700,
+  recap: 'Asaf opens his car door and water spills out. Geckos emerge across the dashboard, and one climbs behind the wheel and sounds the horn.',
   outcome: {code: 'DNF', detail: 'Vehicle reclassified as an aquarium.'},
   beats: [
     {at: 0, still: 2350, label: 'Asaf is heading for his car.'},

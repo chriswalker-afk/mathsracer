@@ -39,9 +39,10 @@ test('sound opt-in, opening cues, mute and cleanup',async({page})=>{
  });
  const counts=()=>page.evaluate(()=>({notes:(window as any).noteCount,stops:(window as any).stopCount}));
  await page.goto('/');await page.waitForTimeout(300);expect((await counts()).notes).toBe(0);
- await page.getByRole('button',{name:'Sound: Off'}).click();
+ const sound = page.getByRole('switch',{name:'Sound'});
+ await sound.click();
  await page.getByRole('button',{name:'Press start'}).click();await expect(screen(page,'opening')).toBeVisible();
  await expect.poll(async()=>(await counts()).notes,{timeout:2200}).toBeGreaterThan(0);
- await page.getByRole('button',{name:'Sound: On'}).click();const muted=(await counts()).notes;await page.waitForTimeout(500);expect((await counts()).notes).toBe(muted);
+ await sound.click();const muted=(await counts()).notes;await page.waitForTimeout(500);expect((await counts()).notes).toBe(muted);
  await page.getByRole('button',{name:'Back to title'}).click();await expect(screen(page,'title')).toBeVisible();await page.waitForTimeout(500);expect((await counts()).notes).toBe(muted);expect((await counts()).stops).toBeGreaterThanOrEqual(muted);
 });

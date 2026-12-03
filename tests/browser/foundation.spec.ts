@@ -61,11 +61,15 @@ test('full race broadcast, countdown, moving cars and results', async ({page}, i
 });
 test('keyboard roster, preferences, cancellation and replay',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Press start'}).click();const selected=page.getByRole('button',{name:'Chris',exact:true});await expect(selected).toBeFocused();await page.keyboard.press('ArrowRight');await expect(page.getByRole('button',{name:'Asaf',exact:true})).toBeFocused();await page.keyboard.press('End');await expect(page.getByRole('button',{name:'Stephen',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(selected).toBeFocused();
- await page.getByRole('button',{name:'Motion: Full'}).click();await page.getByRole('button',{name:'CRT: Off'}).click();await page.getByRole('button',{name:'Sound: Off'}).click();await expect(page.getByRole('button',{name:'Sound: On'})).toHaveAttribute('aria-pressed','false');await page.getByRole('button',{name:'Sound: On'}).click();
+ const motion = page.getByRole('switch',{name:'Reduced motion'});
+ const crt = page.getByRole('switch',{name:'CRT filter'});
+ const sound = page.getByRole('switch',{name:'Sound'});
+ await motion.click();await crt.click();await sound.click();
+ await expect(sound).toHaveAttribute('aria-checked','true');await sound.click();
  await page.getByRole('button',{name:'Confirm racer'}).click();await expect(screen(page,'intro')).toBeVisible();await page.keyboard.press('Escape');await expect(screen(page,'select')).toBeVisible();await page.waitForTimeout(3350);await expect(screen(page,'select')).toBeVisible();
  await page.getByRole('button',{name:'Stephen',exact:true}).click();
  await page.getByRole('button',{name:'Confirm racer'}).click();await expect(screen(page,'result')).toBeVisible({timeout:13000});await page.getByRole('button',{name:'Replay race'}).click();await expect(screen(page,'intro')).toBeVisible();await expect(page.locator('.broadcast-driver')).toContainText('Stephen');await page.getByRole('button',{name:'Return to racers'}).click();await expect(screen(page,'select')).toBeVisible();
- await page.reload();await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeVisible();await expect(page.getByRole('button',{name:'CRT: On'})).toBeVisible();await expect(page.getByRole('button',{name:'Sound: Off'})).toBeVisible();
+ await page.reload();await expect(motion).toHaveAttribute('aria-checked','true');await expect(crt).toHaveAttribute('aria-checked','true');await expect(sound).toHaveAttribute('aria-checked','false');
 });
 test('all roster entries are selectable with pointer or touch',async({page},info)=>{
  await page.goto('/');
@@ -132,7 +136,7 @@ test('selected portraits animate and respect reduced motion',async({page})=>{
   expect(start).not.toBe(mid);
  }
 
- await page.getByRole('button',{name:'Motion: Full'}).click();
+ await page.getByRole('switch',{name:'Reduced motion'}).click();
  await asaf.focus();
  await page.keyboard.press('End');
  const stephen = page.getByRole('button',{name:'Stephen',exact:true});
@@ -147,12 +151,13 @@ test('OS reduced motion, storage denial and focus through automatic transitions'
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(()=>{Storage.prototype.getItem=function(){throw Error('storage blocked');};Storage.prototype.setItem=function(){throw Error('storage blocked');};});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeVisible();
+ const motion = page.getByRole('switch',{name:'Reduced motion'});
+ await page.goto('/');await expect(motion).toHaveAttribute('aria-checked','true');
  await page.getByRole('button',{name:'Press start'}).click();await page.getByRole('button',{name:'Confirm racer'}).click();
- await page.getByRole('button',{name:'Motion: Reduced'}).focus();
+ await motion.focus();
  await expect(screen(page,'countdown')).toBeVisible({timeout:5000});
- await expect(page.getByRole('button',{name:'Motion: Reduced'})).toBeFocused();
- await page.getByRole('button',{name:'Motion: Reduced'}).click();await expect(page.getByRole('button',{name:'Motion: Full'})).toBeVisible();
+ await expect(motion).toBeFocused();
+ await motion.click();await expect(motion).toHaveAttribute('aria-checked','false');
  await page.getByRole('button',{name:'Return to racers'}).click();await expect(screen(page,'select')).toBeVisible();expect(errors).toEqual([]);
 });
 
@@ -274,11 +279,12 @@ test('race audio opts in, mutes both source types and stops on cancellation', as
  expect(await counts()).toMatchObject({crowd: 0, notes: 0});
  await page.keyboard.press('Escape');
 
- await page.getByRole('button', {name: 'Sound: Off'}).click();
+ const sound = page.getByRole('switch', {name: 'Sound'});
+ await sound.click();
  await expect.poll(async () => (await counts()).running).toBe(true);
  await confirm.click();
  await expect.poll(async () => (await counts()).engines).toBeGreaterThan(0);
- await page.getByRole('button', {name: 'Sound: On'}).click();
+ await sound.click();
  const muted = await counts();
  expect(muted.crowd).toBe(1);
  expect(muted.stoppedCrowd).toBe(1);
@@ -287,7 +293,7 @@ test('race audio opts in, mutes both source types and stops on cancellation', as
  expect(await counts()).toEqual(muted);
  await page.keyboard.press('Escape');
 
- await page.getByRole('button', {name: 'Sound: Off'}).click();
+ await sound.click();
  await confirm.click();
  await expect.poll(async () => (await counts()).crowd).toBe(2);
  await page.getByRole('button', {name: 'Return to racers'}).click();

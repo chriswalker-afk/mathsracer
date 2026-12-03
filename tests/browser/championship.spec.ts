@@ -191,5 +191,5 @@ test('the unlocked ceremony holds reduced-motion poses and replays cleanly after
   await expect(stage).toHaveCount(0);
   await ceremony(page).click({force: true});
   await expect(stage).toHaveAttribute('data-shot', '0');
-  await expect(page.getByRole('button', {name: 'Motion: Reduced'})).toBeVisible();
+  await expect(page.getByRole('switch', {name: 'Reduced motion'})).toHaveAttribute('aria-checked', 'true');
 });

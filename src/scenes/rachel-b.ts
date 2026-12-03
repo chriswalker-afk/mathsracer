@@ -81,6 +81,7 @@ export const rachelScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'SERVICE BAY',
   duration: 13800,
+  recap: 'A part drops out of Rachel B’s car when she turns the ignition. The parts desk checks its catalogue, the calendar changes, and the order is delayed again.',
   outcome: {code: 'DNS', detail: 'Estimated start date: 4–6 months.'},
   beats: [
     {at: 0, still: 730, label: 'Rachel turns the ignition.'},

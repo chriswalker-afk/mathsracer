@@ -63,6 +63,7 @@ export const edScene: RacerScene = {
   scoreBreak: {beat: 0, scratch: false},
   location: 'STARTING GRID',
   duration: 16500,
+  recap: 'Ed arrives in an inflatable T. rex costume. He tries the car head first, backwards and sideways. His tail catches and the costume slowly deflates.',
   outcome: {code: 'DNS', detail: 'Incompatible driver dimensions.'},
   beats: [
     {at: 0, still: 1910, label: 'Something Jurassic is approaching.'},

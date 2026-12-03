@@ -96,6 +96,7 @@ export const johnScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'CIRCUIT FEED',
   duration: 16100,
+  recap: 'John’s orange car gets so bright that the marshals put on sunglasses and the camera turns its exposure down. The car is still visible as an orange glow from orbit.',
   outcome: {code: 'RACE SUSPENDED', detail: 'Excessive orange luminosity.'},
   beats: [
     {at: 0, still: 1280, label: 'John’s car is looking very orange.'},

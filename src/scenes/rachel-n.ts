@@ -70,6 +70,7 @@ export const rachelNScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 17100,
+  recap: 'A quick question for Rachel N turns into a queue and an improvised classroom on the grid. The starting lights go green when the students understand the lesson.',
   outcome: {code: 'DNS', detail: 'More important things to do.'},
   beats: [
     {at: 0, still: 1020, label: 'Rachel N is heading for her car.'},

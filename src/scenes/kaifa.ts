@@ -112,6 +112,7 @@ export const kaifaScene: RacerScene = {
   scoreBreak: {beat: 1, scratch: false},
   location: 'CIRCUIT FEED',
   duration: 15900,
+  recap: 'The camera finds Kaifa in the garden with a book and a drink. When race control calls again, she turns off her phone and goes back to reading as the birds sing.',
   outcome: {code: 'DNS', detail: 'Currently unavailable. Deliberately.'},
   beats: [
     {at: 0, still: 1220, label: 'Kaifa to the grid. Kaifa?'},

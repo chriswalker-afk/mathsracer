@@ -20,6 +20,7 @@ import {sampleScene,scenePainter} from './scenes/scene.ts';
 import type {AnimatedScene, OutcomeCode, RacerScene} from './scenes/scene.ts';
 
 const app=document.querySelector<HTMLDivElement>('#app')!;
+const announcer = document.querySelector<HTMLElement>('#announcer')!;
 function storage(){try{return window.localStorage;}catch{return undefined;}}
 const systemReducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state:GameState=initialState(readPreferences(storage(),systemReducedMotion()),readEndings(storage()));
@@ -27,17 +28,34 @@ function savedEndings(){return [...new Set([...state.endings,...readEndings(stor
 const player=new ScenePlayer({now:()=>performance.now(),request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id)});
 const audio=new ArcadeAudio();
 const attract=new AttractPlayer({now:()=>performance.now(),request:cb=>requestAnimationFrame(cb),cancel:id=>cancelAnimationFrame(id)});
+let playbackPaused = false;
 const escapeText=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const label=(s:string)=>escapeText(s);
 const button=(text:string,action:string,primary=false)=>'<button type="button" data-action="'+action+'" class="'+(primary?'primary':'secondary')+'">'+text+'</button>';
-function preferences(){
- return '<div class="preferences" aria-label="Game preferences">'+
- '<button type="button" data-pref="muted" aria-pressed="'+state.preferences.muted+'">Sound: '+(state.preferences.muted?'Off':'On')+'</button>'+
- '<button type="button" data-pref="reducedMotion" aria-pressed="'+state.preferences.reducedMotion+'">Motion: '+(state.preferences.reducedMotion?'Reduced':'Full')+'</button>'+
- '<button type="button" data-pref="crt" aria-pressed="'+state.preferences.crt+'">CRT: '+(state.preferences.crt?'On':'Off')+'</button></div>';
+const preferenceControls = [
+ {key:'muted', name:'Sound'},
+ {key:'reducedMotion', name:'Reduced motion'},
+ {key:'crt', name:'CRT filter'},
+] as const;
+
+function switchState(key: keyof Preferences) {
+ return key === 'muted' ? !state.preferences.muted : state.preferences[key];
 }
-function shell(content:string){
- return '<div class="cabinet" data-screen="'+state.screen+'" data-crt="'+state.preferences.crt+'" data-reduced="'+state.preferences.reducedMotion+'"><header><div class="logo" aria-label="Faculty Grand Prix"><span>FACULTY</span> <strong>GRAND PRIX</strong></div><span class="build-label">ARCADE EDITION</span></header><main id="screen" tabindex="-1">'+content+'</main><footer>'+preferences()+'</footer></div>';
+
+function preferences() {
+ const controls = preferenceControls.map(({key,name}) =>
+  `<button type="button" role="switch" data-pref="${key}" aria-checked="${switchState(key)}">${name}<span class="switch-track" aria-hidden="true"></span></button>`);
+ return `<div class="preferences" role="group" aria-label="Game preferences">${controls.join('')}</div>`;
+}
+function shell(content: string) {
+ return `<div class="cabinet" data-screen="${state.screen}" data-crt="${state.preferences.crt}" data-reduced="${state.preferences.reducedMotion}">
+  <header>
+   <div class="logo"><span>FACULTY</span> <strong>GRAND PRIX</strong></div>
+   <span class="build-label">ARCADE EDITION</span>
+  </header>
+  <main id="screen" aria-labelledby="screen-heading" tabindex="-1">${content}</main>
+  <footer>${preferences()}</footer>
+ </div>`;
 }
 function portrait(id: string) {
  const url = new URL(`./portraits/${id}.png`, import.meta.url);
@@ -74,9 +92,10 @@ function selectScreen() {
   </button>`;
  }).join('');
  return `<section class="selection">
-  <h1>SELECT RACER</h1>
+  <h1 id="screen-heading">SELECT RACER</h1>
+  <p id="roster-keys" class="visually-hidden">Use the arrow keys to choose a racer, then use Tab to reach Confirm racer.</p>
   <div class="select-layout">
-   <div class="roster" role="group" aria-label="Choose a racer">${cards}</div>
+   <div class="roster" role="group" aria-label="Choose a racer" aria-describedby="roster-keys">${cards}</div>
    <aside class="profile" aria-label="Selected racer">
     <div class="racer-details">${profile()}</div>
     <div class="next-race">
@@ -100,11 +119,11 @@ function raceScreen(phase: RacePhase) {
  const signal = phase === 'intro' ? '' : `
   <div class="starting-signal" data-launch="${phase === 'scene'}">
    <div class="signal-lamps" aria-hidden="true"><i></i><i></i><i></i></div>
-   <span id="race-signal" role="status" aria-atomic="true"></span>
+   <span id="race-signal"></span>
   </div>`;
  return `<section class="race-screen">
   <div class="race-heading">
-   <h1>${raceHeadings[phase]}</h1>
+   <h1 id="screen-heading">${raceHeadings[phase]}</h1>
    <span class="broadcast">● LIVE</span>
   </div>
   <div class="race-layout">
@@ -122,11 +141,11 @@ function raceScreen(phase: RacePhase) {
     </div>
     <div class="commentator">
      <span class="eyebrow">COMMENTATOR</span>
-     <p id="race-commentary" role="status" aria-atomic="true"></p>
+     <p id="race-commentary"></p>
     </div>
    </aside>
   </div>
-  <div class="actions">${button('Return to racers', 'back')}</div>
+  <div class="actions">${button('Return to racers', 'back')}${button('Pause', 'playback')}</div>
  </section>`;
 }
 
@@ -135,18 +154,20 @@ const resultAbbreviations: Partial<Record<OutcomeCode, string>> = {DNF: 'Did not
 function outcomeBadge(code: OutcomeCode) {
  const expansion = resultAbbreviations[code];
  return expansion
-  ? `<abbr class="finish-status" data-outcome="${code}" title="${expansion}">${code}</abbr>`
+  ? `<abbr class="finish-status" data-outcome="${code}" aria-hidden="true" title="${expansion}">${code}</abbr><span class="visually-hidden">${expansion}</span>`
   : `<strong class="finish-status" data-outcome="${code}">${code}</strong>`;
 }
 
 function resultScreen() {
  const racer = racerById(state.racerId);
- const ending = sceneForRacer(racer.id)?.outcome;
+ const scene = sceneForRacer(racer.id);
+ const ending = scene?.outcome;
  const result = ending ? `${outcomeBadge(ending.code)}<p class="finish-detail">${label(ending.detail)}</p>`
   : '<strong class="finish-status">RUN COMPLETE</strong>';
+ const recap = scene?.recap ?? 'Stephen leaves the grid at the green light, charges into turn one and crosses the finish line at Bandar Circuit.';
  return `<section class="race-results">
   <div class="results-heading">
-   <h1>RACE RESULTS</h1>
+   <h1 id="screen-heading">RACE RESULTS</h1>
    <span class="eyebrow">ROUND 01 · BANDAR CIRCUIT</span>
   </div>
   <div class="finish-board" style="--racer:${racer.color}">
@@ -163,6 +184,10 @@ function resultScreen() {
    ${button('Title screen', 'title')}
    ${button('Standings', 'standings')}
   </div>
+  <details class="race-recap">
+   <summary>Read race recap</summary>
+   <p>${label(recap)}</p>
+  </details>
  </section>`;
 }
 
@@ -191,7 +216,7 @@ function standingsScreen() {
  </section>`;
  return `<section class="championship-screen">
   <div class="championship-heading">
-   <h1>Championship standings</h1>
+   <h1 id="screen-heading">Championship standings</h1>
    <div class="collection-progress">
     <label for="ending-progress">${discovered.length} of ${championshipEntries.length} racer endings discovered</label>
     <progress id="ending-progress" value="${discovered.length}" max="${championshipEntries.length}"></progress>
@@ -210,7 +235,7 @@ function standingsScreen() {
 
 function ceremonyScreen() {
  return `<section class="race-screen awards-screen">
-  <h1>Championship awards</h1>
+  <h1 id="screen-heading">Championship awards</h1>
   <div class="race-layout">
    <div class="race-window">
     <div class="race-feed-bar"><strong>BANDAR CIRCUIT</strong><span>ROUND 01</span></div>
@@ -219,40 +244,83 @@ function ceremonyScreen() {
    <aside class="race-commentary" aria-label="Awards commentary">
     <div class="commentator">
      <span class="eyebrow">COMMENTATOR</span>
-     <p id="race-commentary" role="status" aria-atomic="true"></p>
+     <p id="race-commentary"></p>
     </div>
    </aside>
   </div>
-  <div class="actions">${button('Back to standings', 'back')}</div>
+  <div class="actions">${button('Back to standings', 'back')}${button('Pause', 'playback')}</div>
  </section>`;
 }
 
-function syncSound(){audio.setEnabled(!state.preferences.muted&&!document.hidden);}
+function titleScreen() {
+ return `<section class="arcade-title">
+  <div class="attract-window">
+   <div class="arcade-marquee"><span>WORLD GRAND PRIX</span><span>ROUND 01</span></div>
+   ${circuitArt()}
+   <div class="attract-strip"><span>● LIVE CIRCUIT</span><strong id="highlight">BANDAR CIRCUIT</strong></div>
+  </div>
+  <div class="arcade-copy">
+   <h1 id="screen-heading" aria-label="Faculty Grand Prix">${brandMark()}</h1>
+   <p class="arcade-kicker">THE ULTIMATE FACULTY RACING CHAMPIONSHIP</p>
+   <div class="race-ticket"><span>ROUND 01</span><strong>BANDAR CIRCUIT</strong><span>3 LAPS</span></div>
+   ${button('Press start','start',true)}${button('Championship standings','standings')}
+  </div>
+ </section>`;
+}
 
-function render(focus=true, returnFocus?: 'standings'|'ceremony'){
- player.cancel();attract.cancel();audio.stopEffects();syncSound();
+function openingScreen() {
+ return `<section class="opening-screen">
+  <div class="opening-heading"><h1 id="screen-heading">ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div>
+  <div class="opening-layout">
+   <div class="opening-art">${circuitArt()}</div>
+   <div class="opening-commentary">
+    <span class="eyebrow">RACE CONTROL</span>
+    <div id="opening-beat"></div>
+    <div class="opening-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p>International Grand Prix · Tropical circuit</p>
+   </div>
+  </div>
+  <div class="actions">
+   ${button('Back to title','back')}
+   <div class="playback-actions">${button('Pause','playback')}${button('Skip intro','skip-opening',true)}</div>
+  </div>
+ </section>`;
+}
+
+function syncSound(){audio.setEnabled(!state.preferences.muted&&!document.hidden&&!playbackPaused);}
+
+function announce(message: string) {
+ if (announcer.textContent !== message) announcer.textContent = message;
+}
+
+function render(focus=true, focusTarget?: string){
+ player.cancel();attract.cancel();audio.stopEffects();
+ playbackPaused = false;
+ syncSound();
+ announce('');
  const racing=state.screen==='intro'||state.screen==='countdown'||state.screen==='scene';
  audio.setMusic(state.screen==='title'?titleMusic:racing?raceMusic:undefined);
  let html:string;
- if(state.screen==='title'){
-  html='<section class="arcade-title"><div class="attract-window"><div class="arcade-marquee"><span>WORLD GRAND PRIX</span><span>ROUND 01</span></div>'+circuitArt()+'<div class="attract-strip"><span>● LIVE CIRCUIT</span><strong id="highlight">BANDAR CIRCUIT</strong></div></div><div class="arcade-copy"><h1 aria-label="Faculty Grand Prix">'+brandMark()+'</h1><p class="arcade-kicker">THE ULTIMATE FACULTY RACING CHAMPIONSHIP</p><div class="race-ticket"><span>ROUND 01</span><strong>BANDAR CIRCUIT</strong><span>3 LAPS</span></div>'+button('Press start','start',true)+button('Championship standings','standings')+'</div></section>';
- }else if(state.screen==='opening'){
-  html='<section class="opening-screen"><div class="opening-heading"><h1>ROUND 01 / BANDAR CIRCUIT</h1><span class="broadcast">● LIVE</span></div><div class="opening-layout"><div class="opening-art">'+circuitArt()+'</div><div class="opening-commentary"><span class="eyebrow">RACE CONTROL</span><div id="opening-beat" role="status" aria-live="polite" aria-atomic="true"></div><div class="opening-progress" aria-hidden="true"><i></i><i></i><i></i></div><p>International Grand Prix · Tropical circuit</p></div></div><div class="actions">'+button('Back to title','back')+button('Skip intro','skip-opening',true)+'</div></section>';
- }else if(state.screen==='select'){html=selectScreen();}
+ if(state.screen==='title'){html=titleScreen();}
+ else if(state.screen==='opening'){html=openingScreen();}
+ else if(state.screen==='select'){html=selectScreen();}
  else if(state.screen==='result'){html=resultScreen();}
  else if(state.screen==='standings'){html=standingsScreen();}
  else if(state.screen==='ceremony'){html=ceremonyScreen();}
  else {html=raceScreen(state.screen);}
  app.innerHTML=shell(html);
  if(focus){
-  const action=returnFocus??(state.screen==='title'?'start':state.screen==='result'?'back':undefined);
+  const preferred = focusTarget ? app.querySelector<HTMLElement>(focusTarget) : undefined;
+  const action=state.screen==='title'?'start':state.screen==='result'?'back':undefined;
   const selector=action?`[data-action="${action}"]`:state.screen==='select'?`[data-racer="${state.racerId}"]`:'#screen';
-  app.querySelector<HTMLElement>(selector)?.focus({preventScroll:true});
+  (preferred ?? app.querySelector<HTMLElement>(selector))?.focus();
  }
  if(state.screen==='title')startAttract();
  if(state.screen==='opening')startOpening(state.session);
  if(state.screen==='intro'||state.screen==='countdown'||state.screen==='scene')startPhase(state.screen,state.session);
- if(state.screen==='ceremony')startCutscene(ceremonyScene,()=>{});
+ if(state.screen==='ceremony')startCutscene(ceremonyScene,()=>{
+  app.querySelector('[data-action="playback"]')?.setAttribute('aria-disabled', 'true');
+ });
 }
 function startAttract(){
  const root=app.querySelector('.circuit-art')!,highlight=app.querySelector<HTMLElement>('#highlight')!;
@@ -269,6 +337,7 @@ function startOpening(session:number){
   const frame=sample('opening',elapsed,state.preferences.reducedMotion);
   paintCircuit(root,openingFrame(elapsed,state.preferences.reducedMotion));
   if(last!==frame.beat){beat.textContent=frame.label;progress.forEach((p,i)=>p.classList.toggle('active',i<=frame.beat));last=frame.beat;}
+  announce(frame.label);
  },playTimedCue,()=>dispatch({type:'elapsed',screen:'opening',session}));
 }
 
@@ -296,6 +365,7 @@ function startCutscene(scene: AnimatedScene, complete: () => void, scoreBreak?: 
   const frame = sampleScene(scene, elapsed, state.preferences.reducedMotion);
   paint(frame);
   if (commentary.textContent !== frame.label) commentary.textContent = frame.label;
+  announce(frame.label);
  }, playTimedCue, complete);
 }
 
@@ -332,6 +402,8 @@ function startPhase(phase: RacePhase, session: number) {
    signal.textContent = frame.signal;
    lastSignal = frame.signal;
   }
+  const message = phase === 'countdown' ? `Countdown: ${frame.signal}` : frame.commentary;
+  announce(message);
  }, playTimedCue, () => {
   if (scene) startRacerScene(scene, session);
   else dispatch({type: 'elapsed', screen: phase, session});
@@ -344,9 +416,30 @@ function updateSelection(){
 function updatePreferences(){
  writePreferences(storage(),state.preferences);syncSound();
  const cabinet=app.querySelector<HTMLElement>('.cabinet')!;cabinet.dataset.crt=String(state.preferences.crt);cabinet.dataset.reduced=String(state.preferences.reducedMotion);
- const texts={muted:'Sound: '+(state.preferences.muted?'Off':'On'),reducedMotion:'Motion: '+(state.preferences.reducedMotion?'Reduced':'Full'),crt:'CRT: '+(state.preferences.crt?'On':'Off')};
- for(const b of app.querySelectorAll<HTMLButtonElement>('[data-pref]')){const key=b.dataset.pref as keyof Preferences;b.textContent=texts[key];b.setAttribute('aria-pressed',String(state.preferences[key]));}
+ for (const {key} of preferenceControls) {
+  const control = app.querySelector<HTMLButtonElement>(`[data-pref="${key}"]`)!;
+  control.setAttribute('aria-checked', String(switchState(key)));
+ }
 }
+
+function togglePlayback(control: HTMLButtonElement) {
+ const changed = playbackPaused ? player.resume() : player.pause();
+ if (!changed) return;
+ playbackPaused = !playbackPaused;
+ syncSound();
+ control.textContent = playbackPaused ? 'Resume' : 'Pause';
+ if (playbackPaused) announce('Playback paused.');
+}
+
+function automaticFocus() {
+ const active = document.activeElement;
+ if (!(active instanceof HTMLButtonElement)) return;
+ if (active.dataset.pref) return `[data-pref="${active.dataset.pref}"]`;
+ if (active.dataset.action === 'back' || active.dataset.action === 'playback') {
+  return `[data-action="${active.dataset.action}"]`;
+ }
+}
+
 function dispatch(event:Event){
  const old=state;state=reduce(state,event);if(state===old)return;
  if(event.type==='select'){
@@ -361,28 +454,31 @@ function dispatch(event:Event){
  const finished=event.type==='elapsed'&&state.screen==='result';
  if(finished)writeEnding(storage(),state.racerId);
  if(event.type==='standings')state={...state,endings:savedEndings()};
- const preferred=event.type==='elapsed'&&document.activeElement instanceof HTMLElement?document.activeElement.dataset.pref:undefined;
- const returnFocus=event.type==='back'?(old.screen==='standings'?'standings':old.screen==='ceremony'?'ceremony':undefined):undefined;
- render(true,returnFocus);
+ const returnFocus=event.type==='back'?(old.screen==='standings'?'[data-action="standings"]':old.screen==='ceremony'?'[data-action="ceremony"]':undefined):undefined;
+ render(true, event.type === 'elapsed' ? automaticFocus() : returnFocus);
  if(event.type==='confirm')audio.playPhrase(confirmRacer);
  if(finished){
-  const ending=sceneForRacer(state.racerId)?.outcome;
-  if(ending)audio.playPhrase(resultJingle(ending.code));
+  const racer = racerById(state.racerId);
+  const ending = sceneForRacer(racer.id)?.outcome;
+  if (ending) {
+   announce(`Race results. ${racer.name}. ${resultAbbreviations[ending.code] ?? ending.code}. ${ending.detail}`);
+   audio.playPhrase(resultJingle(ending.code));
+  } else announce(`Race results. ${racer.name}. Run complete.`);
  }
- if(preferred)app.querySelector<HTMLElement>('[data-pref="'+preferred+'"]')?.focus({preventScroll:true});
 }
 app.addEventListener('click',e=>{
  if(!(e.target instanceof Element))return;const b=e.target.closest<HTMLButtonElement>('button');if(!b)return;
  if(b.dataset.racer){dispatch({type:'select',id:b.dataset.racer});return;}
  if(b.dataset.pref){const key=b.dataset.pref as keyof Preferences;if(key==='muted'&&state.preferences.muted)audio.unlock();dispatch({type:'preference',key,value:!state.preferences[key]});return;}
  const action=b.dataset.action;
+ if (action === 'playback') {togglePlayback(b);return;}
  if(action==='start'||action==='confirm'||action==='replay'||action==='ceremony'){if(!state.preferences.muted)audio.unlock();dispatch({type:action});}
  if(action==='back'||action==='title'||action==='skip-opening'||action==='standings'||action==='continue-racing')dispatch({type:action});
 });
 app.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&state.screen!=='title'){e.preventDefault();dispatch({type:'back'});return;}
  if(state.screen!=='select'||!(e.target instanceof HTMLElement)||!e.target.closest('[data-racer]'))return;
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const id=moveSelection(state.racerId,e.key);dispatch({type:'select',id});app.querySelector<HTMLElement>('[data-racer="'+id+'"]')?.focus({preventScroll:true});}
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){e.preventDefault();const id=moveSelection(state.racerId,e.key);dispatch({type:'select',id});app.querySelector<HTMLElement>('[data-racer="'+id+'"]')?.focus();}
 });
 document.addEventListener('visibilitychange',syncSound);
 window.addEventListener('pagehide',()=>{player.cancel();attract.cancel();audio.dispose();});

@@ -76,6 +76,7 @@ export const chrisScene: RacerScene = {
   scoreBreak: {beat: 0},
   location: 'STARTING GRID',
   duration: 13800,
+  recap: 'Chris tries two pairs of glasses and unfolds a map in the cockpit. He then gets out and climbs into the passenger seat to wait for a driver.',
   outcome: {code: 'DNS', detail: 'Driver required.'},
   beats: [
     {at: 0, still: 1420, label: 'Here’s how the grid looks to Chris.'},

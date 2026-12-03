@@ -138,6 +138,7 @@ export const millieSyazaScene: RacerScene = {
   scoreBreak: {beat: 0},
   location: 'CIRCUIT FEED',
   duration: 16350,
+  recap: 'Millie and Syaza leave their cars on the grid and slip away to the pit café. They order another round of coffees.',
   outcome: {code: 'DNS', detail: 'Unscheduled extended pit stop.'},
   beats: [
     {at: 0, still: 1180, label: 'Two cars. Both empty.'},

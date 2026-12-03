@@ -75,6 +75,7 @@ export const jancesScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'CIRCUIT FEED',
   duration: 16850,
+  recap: 'Race control calls Jances to the grid while she is teaching. She keeps working at the board and finishes the equations of motion instead of racing.',
   outcome: {code: 'DNS', detail: 'Theoretical race completed. Practical race pending.'},
   beats: [
     {at: 0, still: 1110, label: 'Jances, report to the starting grid.'},

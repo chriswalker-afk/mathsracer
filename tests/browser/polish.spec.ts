@@ -54,9 +54,9 @@ test('the score opts in, cuts on the reveal, and plays distinct failure and vict
   const notes = () => page.evaluate(() => (window as ProbedWindow).arcadeNotes);
   await page.clock.install();
   await page.goto('/');
-  await expect(button(page, 'Motion: Reduced')).toBeVisible();
+  await expect(page.getByRole('switch', {name: 'Reduced motion'})).toHaveAttribute('aria-checked', 'true');
   expect(await notes()).toEqual([]);
-  await button(page, 'Sound: Off').click();
+  await page.getByRole('switch', {name: 'Sound'}).click();
   const titleLead = titleMusic.cues.find(cue => cue.at === 0 && cue.wave === 'square')!;
   await expect.poll(async () => (await notes()).some(note => note.tone === titleLead.tone && note.wave === titleLead.wave)).toBe(true);
   await page.evaluate(() => {

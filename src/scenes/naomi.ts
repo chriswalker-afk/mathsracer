@@ -77,6 +77,7 @@ export const naomiScene: RacerScene = {
   scoreBreak: {beat: 2},
   location: 'RACE CONTROL',
   duration: 17100,
+  recap: 'A flight tracker finds Naomi on her way to South America. Her postcard arrives, and the satnav fails to find a driving route back to the grid.',
   outcome: {code: 'DNS', detail: 'Currently on another continent.'},
   beats: [
     {at: 0, still: 1060, label: 'Race control to Naomi. Come in.'},

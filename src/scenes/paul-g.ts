@@ -71,6 +71,7 @@ export const paulGScene: RacerScene = {
   scoreBreak: {beat: 1},
   location: 'STARTING GRID',
   duration: 16800,
+  recap: 'Paul G spots hot sauce on the grid and the pit crew tries to mop it up. A crew member slips, tipping the bottle. A barrier goes up around the much larger spill.',
   outcome: {code: 'DNS', detail: 'Sauce exclusion zone established.'},
   beats: [
     {at: 0, still: 1050, label: 'Paul G to the grid.'},
