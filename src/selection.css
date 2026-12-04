@@ -1,5 +1,5 @@
 .selection {
-  --card-art-height: clamp(60px, min(11.4dvh, (100dvh - 418px) / 4), 110px);
+  --card-art-height: clamp(60px, min(11.4dvh, (100dvh - 442px) / 4), 110px);
   --profile-art-height: clamp(132px, 23dvh, 216px);
   --preview-width: 184px;
   display: grid;
