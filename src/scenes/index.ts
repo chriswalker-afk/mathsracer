@@ -2,6 +2,7 @@ import { adeyScene } from './adey.ts';
 import { asafScene } from './asaf.ts';
 import { chrisScene } from './chris.ts';
 import { edScene } from './ed.ts';
+import { jabraneScene } from './jabrane.ts';
 import { jancesScene } from './jances.ts';
 import { johnScene } from './john.ts';
 import { kaifaScene } from './kaifa.ts';
@@ -17,7 +18,7 @@ import { stephenScene } from './stephen.ts';
 import type { RacerScene } from './scene.ts';
 
 const scenes = new Map([
-  adeyScene, asafScene, chrisScene, edScene, jancesScene, johnScene, kaifaScene, millieSyazaScene,
+  adeyScene, asafScene, chrisScene, edScene, jabraneScene, jancesScene, johnScene, kaifaScene, millieSyazaScene,
   naomiScene, paulScene, paulGScene, philScene, rachelScene, rachelGScene, rachelNScene, stephenScene,
 ].map(scene => [scene.id, scene]));
 

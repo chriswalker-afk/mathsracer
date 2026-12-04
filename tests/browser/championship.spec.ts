@@ -152,7 +152,7 @@ test('the fifteenth discovered ending unlocks the solo podium and final announce
   expect(errors).toEqual([]);
 });
 
-test('Stephen records a bonus DNF without advancing the awards, even with storage blocked', async ({page}) => {
+test('both bonus endings record results without advancing the awards, even with storage blocked', async ({page}) => {
   await page.addInitScript(() => {
     Storage.prototype.getItem = function () { throw Error('storage denied'); };
     Storage.prototype.setItem = function () { throw Error('storage denied'); };
@@ -171,10 +171,16 @@ test('Stephen records a bonus DNF without advancing the awards, even with storag
   await progress(page, 0, 1);
   await expect(page.locator('[data-ending="stephen"] [data-outcome="DNF"]')).toHaveText('DNF');
   await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
+  await selectRacer(page, 'jabrane');
+  await finishRace(page, 'jabrane');
+  await openStandings(page);
+  await progress(page, 0, 2);
+  await expect(page.locator('[data-ending="jabrane"] [data-outcome="DNS"]')).toHaveText('DNS');
+  await page.getByRole('button', {name: 'Select racer', exact: true}).click({force: true});
   await selectRacer(page, 'asaf');
   await finishRace(page, 'asaf');
   await openStandings(page);
-  await progress(page, 1, 2);
+  await progress(page, 1, 3);
   await expect(endings(page).first()).toHaveAttribute('data-ending', 'asaf');
 });
 

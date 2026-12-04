@@ -6,16 +6,16 @@ import { sceneForRacer } from '../../src/scenes/index.ts';
 import { sampleScene } from '../../src/scenes/scene.ts';
 
 const scenes = ['adey', 'asaf', 'phil', 'paul-a', 'rachel-b', 'chris', 'ed', 'kaifa', 'millie-syaza',
-  'naomi', 'paul-g', 'jances', 'rachel-g', 'john', 'rachel-n', 'stephen']
+  'naomi', 'paul-g', 'jances', 'rachel-g', 'john', 'rachel-n', 'stephen', 'jabrane']
   .map(id => sceneForRacer(id)!);
 
-test('the sixteen authored endings are keyed by stable roster IDs', () => {
+test('the seventeen authored endings are keyed by stable roster IDs', () => {
   assert.deepEqual(ROSTER.filter(racer => sceneForRacer(racer.id)).map(racer => racer.id),
     ['chris', 'asaf', 'adey', 'ed', 'john', 'kaifa', 'naomi', 'paul-a', 'phil', 'rachel-b',
-      'rachel-g', 'rachel-n', 'jances', 'paul-g', 'millie-syaza', 'stephen']);
+      'rachel-g', 'rachel-n', 'jances', 'paul-g', 'millie-syaza', 'stephen', 'jabrane']);
   assert.deepEqual(scenes.map(scene => scene.outcome.code),
     ['DNF', 'DNF', 'DNS', 'DNF', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS', 'DNS',
-      '1ST PLACE', 'RACE SUSPENDED', 'DNS', 'DNF']);
+      '1ST PLACE', 'RACE SUSPENDED', 'DNS', 'DNF', 'DNS']);
   assert.equal(sceneForRacer('missing'), undefined);
   for (const scene of scenes) {
     assert.ok(scene.duration >= 10000 && scene.duration <= 20000);
@@ -272,6 +272,22 @@ test('the Rust Rocket loses its wing, bonnet and wheels and comes to a permanent
   assert.notEqual(lastMoving.transform, stopped.transform);
   assert.deepEqual(stopped, sampleScene(scene, scene.duration).layers.rocket);
   assert.equal(scene.outcome.code, 'DNF');
+});
+
+test('Jabrane shifts the car with a kick and holds the impact in reduced motion', () => {
+  const scene = sceneForRacer('jabrane')!;
+  const stance = sampleScene(scene, 4250).layers;
+  const impact = sampleScene(scene, 4470).layers;
+  const skid = sampleScene(scene, 5700).layers;
+  const bow = sampleScene(scene, 8890).layers;
+  assert.equal(stance.car.transform, sampleScene(scene, 0).layers.car.transform);
+  assert.equal(impact['kick-thigh'].transform, 'rotate(-59)');
+  assert.equal(stance['kick-impact'].opacity, 0);
+  assert.equal(impact['kick-impact'].opacity, 1);
+  assert.deepEqual(sampleScene(scene, 6100, true).layers, impact);
+  assert.notEqual(impact.car.transform, skid.car.transform);
+  assert.equal(bow['no-driver'].opacity, 1);
+  assert.equal(scene.outcome.code, 'DNS');
 });
 
 test('John’s brightness advances through exposure adjustments to a visible orbital spot', () => {

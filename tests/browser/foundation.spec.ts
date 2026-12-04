@@ -17,7 +17,7 @@ test('full race broadcast, countdown, moving cars and results', async ({page}, i
  await page.getByRole('button', {name: 'Press start'}).click();
  await page.clock.fastForward(3900);
  await expect(screen(page, 'select')).toBeVisible();
- await expect(page.locator('[data-racer]')).toHaveCount(16);
+ await expect(page.locator('[data-racer]')).toHaveCount(17);
  const stephen = page.getByRole('button', {name: 'Stephen', exact: true});
  await stephen.click();
  const portrait = await stephen.locator('img').getAttribute('src');
@@ -70,7 +70,18 @@ test('full race broadcast, countdown, moving cars and results', async ({page}, i
  expect(errors).toEqual([]);
 });
 test('keyboard roster, preferences, cancellation and replay',async({page})=>{
- await page.goto('/');await page.getByRole('button',{name:'Press start'}).click();const selected=page.getByRole('button',{name:'Chris',exact:true});await expect(selected).toBeFocused();await page.keyboard.press('ArrowRight');await expect(page.getByRole('button',{name:'Asaf',exact:true})).toBeFocused();await page.keyboard.press('End');await expect(page.getByRole('button',{name:'Stephen',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(selected).toBeFocused();
+ await page.goto('/');
+ await page.getByRole('button',{name:'Press start'}).click();
+ const selected=page.getByRole('button',{name:'Chris',exact:true});
+ await expect(selected).toBeFocused();
+ await page.keyboard.press('ArrowRight');
+ await expect(page.getByRole('button',{name:'Asaf',exact:true})).toBeFocused();
+ await page.keyboard.press('End');
+ await expect(page.getByRole('button',{name:'Jabrane',exact:true})).toBeFocused();
+ await page.keyboard.press('ArrowLeft');
+ await expect(page.getByRole('button',{name:'Stephen',exact:true})).toBeFocused();
+ await page.keyboard.press('Home');
+ await expect(selected).toBeFocused();
  const motion = page.getByRole('switch',{name:'Reduced motion'});
  const crt = page.getByRole('switch',{name:'CRT filter'});
  const sound = page.getByRole('switch',{name:'Sound'});
@@ -93,16 +104,16 @@ test('all roster entries are selectable with pointer or touch',async({page},info
  await page.goto('/');
  await page.getByRole('button',{name:'Press start'}).click();
  const roster = page.locator('[data-racer]');
- await expect(roster).toHaveCount(16);
+ await expect(roster).toHaveCount(17);
  const portraits = await roster.locator('img').evaluateAll(images => Promise.all(images.map(async element => {
   const portrait = element as HTMLImageElement;
   await portrait.decode();
   return portrait.currentSrc;
  })));
- expect(new Set(portraits).size).toBe(16);
+ expect(new Set(portraits).size).toBe(17);
 
  const profile = page.getByRole('complementary',{name:'Selected racer'});
- const captures = new Map([['kaifa','11-selection-kaifa'],['millie-syaza','12-selection-duo']]);
+ const captures = new Map([['kaifa','11-selection-kaifa'],['millie-syaza','12-selection-duo'],['jabrane','77-selection-jabrane']]);
  for (const [index, source] of portraits.entries()) {
   const card = roster.nth(index);
   if (info.project.use.hasTouch) await card.tap();
@@ -157,9 +168,9 @@ test('selected portraits animate and respect reduced motion',async({page})=>{
  await page.getByRole('switch',{name:'Reduced motion'}).click();
  await asaf.focus();
  await page.keyboard.press('End');
- const stephen = page.getByRole('button',{name:'Stephen',exact:true});
- await expect(stephen).toBeFocused();
- await expect(page.getByRole('complementary',{name:'Selected racer'}).getByRole('heading')).toHaveText('Stephen');
+ const jabrane = page.getByRole('button',{name:'Jabrane',exact:true});
+ await expect(jabrane).toBeFocused();
+ await expect(page.getByRole('complementary',{name:'Selected racer'}).getByRole('heading')).toHaveText('Jabrane');
  const activeAnimations = await page.locator('[data-racer][aria-pressed=true] img, .profile-art img')
   .evaluateAll(portraits => portraits.map(portrait => portrait.getAnimations().length));
  expect(activeAnimations).toEqual([0,0]);

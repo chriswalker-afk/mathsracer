@@ -35,7 +35,7 @@
 
 .roster {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--roster-columns), minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -423,5 +423,15 @@
   .selection .primary {
     min-width: min(100%, 125px);
     font-size: 13px;
+  }
+}
+
+@media (max-width: 500px) {
+  .select-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .racer-name {
+    padding-inline: 1px;
   }
 }

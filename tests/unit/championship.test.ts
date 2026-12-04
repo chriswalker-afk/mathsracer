@@ -10,15 +10,16 @@ const preferences = {muted: true, reducedMotion: false, crt: false};
 const enterStandings = (endings: readonly string[] = []) => reduce(initialState(preferences, endings), {type: 'standings'});
 const elapsed = (state: GameState) => reduce(state, {type: 'elapsed', screen: state.screen, session: state.session});
 
-test('standings include Stephen’s bonus result and the established lap record', () => {
-  assert.equal(championshipEntries.length, 16);
+test('standings include the two bonus results and the established lap record', () => {
+  assert.equal(championshipEntries.length, 17);
   assert.equal(requiredEndings.length, 15);
   const winners = championshipEntries.filter(({outcome}) => outcome.code === '1ST PLACE');
   assert.deepEqual(winners.map(({racer}) => racer.id), ['rachel-g']);
   assert.equal(winners[0].outcome.lapTime, '00:00.004');
   assert.equal(championshipEntries.filter(({racer}) => racer.id === 'millie-syaza').length, 1);
   assert.equal(championshipEntries.find(({racer}) => racer.id === 'stephen')?.outcome.code, 'DNF');
-  assert.ok(requiredEndings.every(({racer}) => racer.id !== 'stephen'));
+  assert.equal(championshipEntries.find(({racer}) => racer.id === 'jabrane')?.outcome.code, 'DNS');
+  assert.ok(requiredEndings.every(({racer}) => !['stephen', 'jabrane'].includes(racer.id)));
 });
 
 test('only a completed authored run records an ending, once across replays', () => {
@@ -48,13 +49,14 @@ test('independent keys retain completed endings and tolerate invalid records or 
   assert.equal(writeEnding(storage, 'john'), true);
   assert.equal(writeEnding(storage, 'adey'), true);
   assert.equal(writeEnding(storage, 'stephen'), true);
+  assert.equal(writeEnding(storage, 'jabrane'), true);
   assert.equal(writeEnding(storage, 'unknown'), false);
-  assert.deepEqual(readEndings(storage), ['adey', 'john', 'stephen']);
+  assert.deepEqual(readEndings(storage), ['adey', 'john', 'stephen', 'jabrane']);
   assert.deepEqual(readEndings(undefined), []);
   assert.deepEqual(readEndings({getItem() {throw Error('denied');}}), []);
   assert.equal(writeEnding({setItem() {throw Error('denied');}}, 'kaifa'), false);
   assert.equal(writeEnding(storage, 'kaifa'), true);
-  assert.deepEqual(readEndings(storage), ['adey', 'john', 'kaifa', 'stephen']);
+  assert.deepEqual(readEndings(storage), ['adey', 'john', 'kaifa', 'stephen', 'jabrane']);
 });
 
 test('only a complete authored collection unlocks the ceremony from the standings', () => {
