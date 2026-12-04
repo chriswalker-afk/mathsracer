@@ -163,6 +163,16 @@ const stories: readonly Story[] = [
       ['rear-wheel', 'data-detached', 'true'], ['rocket', 'data-stopped', 'true']],
     captures: ['71-stephen-bonnet', '72-stephen-chassis-at-rest', '73-stephen-dnf'],
   },
+  {
+    id: 'jabrane', name: 'Jabrane', code: 'DNS', detail: 'Kicked the car. Never took the wheel.',
+    sprites: ['jabrane'],
+    actionAt: 4470, actionShot: '2', motion: 'kick-thigh', effect: 'kick-impact',
+    punchAt: 8890, punch: 'no-driver', punchShot: '3', caption: 'The car moved. Jabrane’s still here.',
+    punchAttribute: 'opacity', before: [['kick-impact', 'opacity', '0'], ['no-driver', 'opacity', '0']],
+    after: [['no-driver', 'opacity', '1'], ['kick-impact', 'opacity', '0'],
+      ['car', 'transform', 'translate(244 143) rotate(0 19 34) scale(1.4)']],
+    captures: ['78-jabrane-kick', '79-jabrane-no-driver', '80-jabrane-result'],
+  },
 ];
 
 async function checkLayers(stage: Locator, checks: readonly LayerCheck[] = []) {

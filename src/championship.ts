@@ -6,7 +6,8 @@ export const championshipEntries = ROSTER.flatMap(racer => {
   return scene ? [{racer, outcome: scene.outcome}] : [];
 });
 
-export const requiredEndings = championshipEntries.filter(({racer}) => racer.id !== 'stephen');
+const bonusRacers = new Set(['stephen', 'jabrane']);
+export const requiredEndings = championshipEntries.filter(({racer}) => !bonusRacers.has(racer.id));
 
 export const ENDING_KEY_PREFIX = 'faculty-grand-prix.endings.v1.';
 

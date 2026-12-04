@@ -32,7 +32,7 @@ test('every original ending places its score break at a story beat and has the r
     assert.ok(scene.beats[beat].at < scene.beats.at(-1)!.at);
     if (scratch === false) quietBreaks.push(id);
   }
-  assert.deepEqual(quietBreaks, ['ed', 'kaifa', 'rachel-g']);
+  assert.deepEqual(quietBreaks, ['ed', 'kaifa', 'rachel-g', 'jabrane']);
   assert.ok(recordScratch[0].noise);
   assert.ok(recordScratch[0].sweepTo! < recordScratch[0].tone);
   const failure = resultJingle('DNS');

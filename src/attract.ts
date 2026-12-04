@@ -1,7 +1,8 @@
 import {sample,sampleTrack} from './timeline.ts';
 import type {Clock,Track} from './timeline.ts';
+import {ROSTER} from './roster.ts';
 export const ATTRACT_DURATION=7200;
-export const HIGHLIGHTS=['BANDAR CIRCUIT','3-LAP GRAND PRIX','16 RACER ENTRIES'] as const;
+export const HIGHLIGHTS=['BANDAR CIRCUIT','3-LAP GRAND PRIX',`${ROSTER.length} RACER ENTRIES`] as const;
 export interface CircuitFrame {cloud:number;hill:number;camera:number;zoom:number;red:number;blue:number;gold:number;crowd:number;flag:number;wheel:number;speed:number;shot:number;suspension?:number}
 export interface AttractFrame extends CircuitFrame {highlight:string;index:number}
 const wrap=(v:number,n:number)=>((v%n)+n)%n;

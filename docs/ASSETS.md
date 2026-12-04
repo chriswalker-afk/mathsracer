@@ -14,7 +14,7 @@
 
 ## PR02 racer portraits
 
-- `src/portraits/*.png` contains 16 separate transparent sprites named by their stable roster IDs. The portraits were generated with OpenAI ImageGen using the approved racer selection concept as the visual reference. The generated atlas was split into individual crops and prepared with hard alpha edges and nearest-neighbor scaling for the game.
+- PR02 added 16 separate transparent sprites to `src/portraits`, named by their stable roster IDs. The portraits were generated with OpenAI ImageGen using the approved racer selection concept as the visual reference. The generated atlas was split into individual crops and prepared with hard alpha edges and nearest-neighbor scaling for the game.
 - `millie-syaza.png` is the shared portrait. Millie and Syaza each hold a coffee. Syaza wears a navy hijab and teal outfit, and Kaifa wears a light lavender hijab and pink outfit.
 - The card and the profile reuse the same sprite. The circuit preview reuses the original Bandar Circuit layers. `scripts/assets.mjs` records the byte size and SHA-256 of every portrait alongside the inherited asset manifest.
 
@@ -63,5 +63,10 @@
 
 ## Scene character sprites
 
-- `src/scenes/sprites/` contains 18 original 24 × 24 transparent PNGs, drawn at the circuit artwork's pixel scale. Hair, glasses, headscarves and suit colours follow the approved portraits. Side views face the direction of travel for the footrace, exit from the car and pit-lane walk.
+- `src/scenes/sprites/` contains original 24 × 24 transparent PNGs drawn at the circuit artwork's pixel scale. Hair, glasses, headscarves and suit colours follow the approved portraits. Side views face the direction of travel for the footrace, exit from the car and pit-lane walk.
 - The cutscenes attach sprite heads to pose-specific limbs, clothes and props. The cockpit and café layers place drivers behind their windows and cups. The podium shares its winner pose with the awards scene. The CI asset manifest records the sprite files alongside the existing selection portraits.
+
+## Jabrane
+
+- `src/portraits/jabrane.png` is an OpenAI ImageGen pixel-art portrait based on the supplied photo. Its matte skin shading follows the other racer portraits. It appears on the card, profile, commentary and results. The repository contains the generated artwork only.
+- `src/scenes/sprites/jabrane.png` is a hand-drawn side view for the starting grid. The scene uses independently posed limbs, an original animated impact and synthesized sound cues.

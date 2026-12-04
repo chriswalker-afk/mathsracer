@@ -4,7 +4,7 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 
 1. Approved original concept PNG present and SHA-256 matches the manifest; original staff photos and records excluded.
 2. Pinned Node and committed npm lockfile; clean npm ci, no high or critical npm audit advisories, unit tests, typecheck and production build.
-3. 16 stable roster entries, 17 individuals, fictional stats and a spoiler-free selection screen.
+3. 17 stable roster entries, 18 individuals, fictional stats and a spoiler-free selection screen.
 4. Explicit screen transitions, invalid-event protection, stale callback protection, deterministic timeline, cancellation, replay, independent preferences, sound cleanup.
 5. Keyboard navigation and focus, pointer and touch selection, reduced motion, mute, storage recovery. No console errors, unintentional viewport overflow, caption/car overlap, or clipped camera art.
 6. Run all browser tests at 1440×900, 1280×720, 1024×768, 844×390 and 390×844. Retain every capture required by `scripts/evidence.mjs` at each viewport. Verify dimensions and checksums and inspect the original images, with particular attention to compact landscape and portrait. Log refinements and repeat the affected checks on the updated head.
@@ -86,3 +86,9 @@ Do not merge unless every applicable gate is verified at the exact PR head.
 
 - Check the close-up of the phone and the moving thumb and screen. Verify that Asaf raises the phone during the splash and keeps scrolling through the horn. Check the recap and DNF, and verify that reduced motion holds the phone pose at each beat.
 - Review 380 original captures at the exact PR head, including Asaf's phone close-up at each supported size.
+
+## Jabrane's karate kick
+
+- Verify Jabrane's portrait in selection, commentary and results. Check pointer, touch and keyboard selection, including wrap around the last row.
+- Check the kick, the empty car crossing the line, the bow, the reduced-motion poses and the bonus DNS result. Verify the 15-ending awards unlock with existing records.
+- Review 400 original captures at the exact PR head, including Jabrane's selection, kick, bow and result at all five sizes.

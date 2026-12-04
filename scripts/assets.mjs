@@ -2,7 +2,7 @@ import {readdir,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const portraitDirectory = 'src/portraits';
 const portraits = (await readdir(portraitDirectory)).filter(file => file.endsWith('.png')).sort();
-if (portraits.length !== 16) throw Error(`Expected 16 individual racer portraits, found ${portraits.length}`);
+if (portraits.length !== 17) throw Error(`Expected 17 individual racer portraits, found ${portraits.length}`);
 const sceneDirectory = 'src/scenes';
 const scenes = (await readdir(sceneDirectory)).filter(file => file.endsWith('.ts')).sort();
 const spriteDirectory = `${sceneDirectory}/sprites`;

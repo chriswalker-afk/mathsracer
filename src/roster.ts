@@ -24,7 +24,10 @@ export const ROSTER: readonly Racer[] = Object.freeze([
   racer('paul-g','Paul G','Sauce Survivor','#dc4b4b',[8.5,7.5,8,8]),
   racer('millie-syaza','Millie & Syaza','The Double Shot','#b87750',[8,8,8.5,9],['Millie','Syaza']),
   racer('stephen','Stephen','The Rust Rocket','#8d53d8',[8,8,7.5,8.5]),
+  racer('jabrane','Jabrane','The Apex Ace','#ad3652',[8,9.5,8.5,9.5]),
 ]);
+export const ROSTER_COLUMNS = 5;
+
 export function racerById(id: string): Racer {
   const found = ROSTER.find(r => r.id === id);
   if (!found) throw new Error('Unknown racer ID: ' + id);
@@ -32,13 +35,22 @@ export function racerById(id: string): Racer {
 }
 export function moveSelection(id: string, key: string): string {
   const index = ROSTER.findIndex(r => r.id === id);
-  if(index < 0) return ROSTER[0].id;
-  let row = Math.floor(index / 4), col = index % 4;
-  if(key === 'ArrowLeft') col = (col + 3) % 4;
-  if(key === 'ArrowRight') col = (col + 1) % 4;
-  if(key === 'ArrowUp') row = (row + 3) % 4;
-  if(key === 'ArrowDown') row = (row + 1) % 4;
-  if(key === 'Home') return ROSTER[0].id;
-  if(key === 'End') return ROSTER[15].id;
-  return ROSTER[row * 4 + col].id;
+  if (index < 0 || key === 'Home') return ROSTER[0].id;
+  if (key === 'End') return ROSTER[ROSTER.length - 1].id;
+
+  const column = index % ROSTER_COLUMNS;
+  const row = Math.floor(index / ROSTER_COLUMNS);
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const start = index - column;
+    const count = Math.min(ROSTER_COLUMNS, ROSTER.length - start);
+    const direction = key === 'ArrowLeft' ? -1 : 1;
+    return ROSTER[start + (column + direction + count) % count].id;
+  }
+  if (key === 'ArrowUp' || key === 'ArrowDown') {
+    const count = Math.ceil((ROSTER.length - column) / ROSTER_COLUMNS);
+    const direction = key === 'ArrowUp' ? -1 : 1;
+    const nextRow = (row + direction + count) % count;
+    return ROSTER[nextRow * ROSTER_COLUMNS + column].id;
+  }
+  return id;
 }

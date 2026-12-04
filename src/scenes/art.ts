@@ -21,7 +21,7 @@ export function ease(time: number, from: number, to: number): number {
   return t * t * (3 - 2 * t);
 }
 
-type SceneHead = 'asaf' | 'chris' | 'chris-side' | 'jances' | 'kaifa' | 'millie' | 'millie-side' |
+type SceneHead = 'asaf' | 'chris' | 'chris-side' | 'jabrane' | 'jances' | 'kaifa' | 'millie' | 'millie-side' |
   'naomi' | 'paul-a' | 'paul-g' | 'phil' | 'rachel-b' | 'rachel-g' | 'rachel-g-side' |
   'rachel-n' | 'stephen-side' | 'syaza' | 'syaza-side';
 

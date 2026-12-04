@@ -2,7 +2,7 @@ import './style.css';
 import './selection.css';
 import './race.css';
 import './championship.css';
-import {ROSTER,racerById,moveSelection} from './roster.ts';
+import {ROSTER,ROSTER_COLUMNS,racerById,moveSelection} from './roster.ts';
 import {initialState,reduce,readPreferences,writePreferences} from './state.ts';
 import type {Event,GameState,Preferences} from './state.ts';
 import {championshipEntries,readEndings,requiredEndings,writeEnding} from './championship.ts';
@@ -95,7 +95,7 @@ function selectScreen() {
   <h1 id="screen-heading">SELECT RACER</h1>
   <p id="roster-keys" class="visually-hidden">Use the arrow keys to choose a racer, then use Tab to reach Confirm racer.</p>
   <div class="select-layout">
-   <div class="roster" role="group" aria-label="Choose a racer" aria-describedby="roster-keys">${cards}</div>
+   <div class="roster" style="--roster-columns:${ROSTER_COLUMNS}" role="group" aria-label="Choose a racer" aria-describedby="roster-keys">${cards}</div>
    <aside class="profile" aria-label="Selected racer">
     <div class="racer-details">${profile()}</div>
     <div class="next-race">

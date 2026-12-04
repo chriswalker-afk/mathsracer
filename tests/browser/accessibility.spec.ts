@@ -36,8 +36,14 @@ test('keyboard focus, pause and readable results at 320 CSS pixels', async ({pag
 
   await expect(button('Chris')).toBeFocused();
   await press('End');
-  await expect(button('Stephen')).toBeFocused();
-  await expect(button('Stephen')).toBeInViewport();
+  await expect(button('Jabrane')).toBeFocused();
+  await expect(button('Jabrane')).toBeInViewport();
+  const nameLines = await button('Jabrane').locator('.racer-name').evaluate(name => {
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    return range.getClientRects().length;
+  });
+  expect(nameLines).toBe(1);
   await press('Home');
   await press('ArrowRight');
   await expect(button('Asaf')).toBeFocused();

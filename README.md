@@ -6,7 +6,7 @@ A deliberately playful retro arcade racing game. The player selects a racer, see
 
 The approved direction is chunky 16-bit pixel art, saturated arcade colours, bitmap typography, checkerboard accents, a CRT-inspired frame, tropical race circuit, heroic selection portraits, a large selected-racer profile and fictional racing statistics. Millie and Syaza share a portrait with a coffee each; Syaza's dark blue hijab and teal racing outfit distinguish her from Kaifa's light lavender hijab and pink outfit.
 
-The final 16-entry, 4-by-4 concept is approved, including Stephen Prince (The Rust Rocket). Preserve the visual treatment and keep the selected-racer detail panel on desktop. The final selection screen is an interactive UI assembled from independent assets, not a flattened screenshot.
+The original approved concept includes 16 entries, including Stephen Prince (The Rust Rocket). Preserve the visual treatment and keep the selected-racer detail panel on desktop. The interactive selection screen is assembled from independent assets.
 
 The exact approved PNG was uploaded to the repository root and has been relocated without alteration to [`docs/concept-art/racer-select-approved.png`](docs/concept-art/racer-select-approved.png) in PR00. The original Git blob and SHA-256 are tracked by the asset manifest and CI. Its [asset manifest](docs/concept-art/README.md) records original dimensions, bytes, provenance and SHA-256. Do not commit original staff photographs or staff records. This is a public repository; review audience and consent before deployment.
 
@@ -22,7 +22,7 @@ An animated title screen and three-shot opening at Bandar Circuit lead into race
 
 ## PR02 — Racer portraits and animated selection
 
-The 4 × 4 roster uses 16 individual, transparent portraits. Selecting a racer animates their card and updates the larger profile beside the roster on desktop. See the [PR02 scope and acceptance criteria](docs/PR02.md).
+PR02 introduced 16 individual, transparent portraits in a 4 × 4 roster. Selecting a racer animates their card and updates the larger profile beside the roster on desktop. See the [PR02 scope and acceptance criteria](docs/PR02.md).
 
 ## PR03 — Shared race broadcast and results
 
@@ -59,6 +59,10 @@ Turn on Sound for the original arcade music, racer selection cues and result jin
 ## PR11 — Visual polish and production release
 
 The title, broadcasts and results use a consistent cabinet frame. Portrait race captions have a full-width panel, more championship rows fit on phones, and compact landscape keeps the feed and controls in view. See the [PR11 scope and release verification](docs/PR11.md).
+
+## Jabrane
+
+Jabrane joins as the 17th selectable racer with an arcade portrait and a starting-grid karate kick. His car rolls across the line empty, and his bonus result is DNS (Did Not Start). The original 15 endings still unlock the awards.
 
 ## Local development
 
