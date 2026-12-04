@@ -68,5 +68,5 @@
 
 ## Jabrane
 
-- `src/portraits/jabrane.png` is an OpenAI ImageGen pixel-art portrait based on the supplied photo. It is used on the card, profile, commentary and results. The repository contains the generated artwork only.
+- `src/portraits/jabrane.png` is an OpenAI ImageGen pixel-art portrait based on the supplied photo. Its matte skin shading follows the other racer portraits. It appears on the card, profile, commentary and results. The repository contains the generated artwork only.
 - `src/scenes/sprites/jabrane.png` is a hand-drawn side view for the starting grid. The scene uses independently posed limbs, an original animated impact and synthesized sound cues.
